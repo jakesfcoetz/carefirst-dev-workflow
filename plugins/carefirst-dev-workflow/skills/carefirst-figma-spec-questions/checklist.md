@@ -75,7 +75,7 @@ Check **every screen** against **every category**. Group what you find by topic:
 - Is viewing this data audited (who saw which patient, when)?
 - Should identifiers be masked on any screen?
 
-## 13. Design consistency (⚪ table, not questions for the lead)
+## 13. Design consistency (⚪ table, not open questions)
 
 Only items that change meaning or would mislead a developer. Cosmetic nits go on the one *Minor polish* line.
 

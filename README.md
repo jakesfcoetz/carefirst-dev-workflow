@@ -1,6 +1,6 @@
 # CareFirst dev workflow plugin
 
-A Claude plugin marketplace (`carefirst`) with one plugin, **`carefirst-dev-workflow`**: an AI-assisted development workflow that goes from designs to spec, dev flows, tasks, code and review. AI drafts each step; **an engineer signs off** before the next one starts.
+A Claude plugin marketplace (`carefirst`) with one plugin, **`carefirst-dev-workflow`**: an AI-assisted development workflow that goes from designs to spec, dev flows, tasks, code and review. AI drafts each step; people answer its questions and decide when it's ready.
 
 > This repo is published automatically from CareFirst's internal repo. Don't open pull requests here: changes made here are overwritten by the next release.
 
@@ -22,7 +22,7 @@ Start a new session, then run a skill by name.
 
 | Skill | What it does |
 |---|---|
-| `/carefirst-figma-spec-questions` | Reads a feature's Figma designs (plus an optional short brief) and drafts a `spec.md` with a ranked list of questions for the project lead. Never invents business rules. A second pass turns the lead's answers into business rules. |
+| `/carefirst-figma-spec-questions` | Reads a feature's Figma designs (plus an optional short brief) and drafts a `spec.md` with a ranked list of open questions. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat (needs the Figma connector). |
 
 ## Update
 

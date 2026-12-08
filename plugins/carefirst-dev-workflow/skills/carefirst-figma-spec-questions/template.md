@@ -1,8 +1,8 @@
 # <Feature name>
 
-Version: <app vX.Y / api vX.Y> · Jira epic: <KEY> · Owner: <project lead> · **Status: Draft**
+Version: <app vX.Y / api vX.Y> · Jira epic: <KEY> · Owner: <name> · **Status: Draft**
 
-> **How this draft was made:** AI read the design frames listed below, and the lead's brief if there is one (`brief.md`), and wrote down only what they say. It invented no business rules. Anything the screens imply but don't define is in **Open questions**.
+> **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It invented no business rules. Anything the screens imply but don't define is in **Open questions**.
 
 ## Goal
 
@@ -25,14 +25,14 @@ One paragraph: what the user can do after this ships, and why. From the brief if
 
 ## Stated on the designs (to confirm)
 
-Rule-like statements from Figma dev annotations, visible copy, or the lead's brief. The lead confirms, corrects or rejects them in pass 2.
+Rule-like statements from Figma dev annotations, visible copy, or the brief. Whoever answers the questions confirms, corrects or rejects them in pass 2.
 
 - "<quote>" *(annotation, frame `<node-id>`)*
 - "<quote>" *(brief)*
 
 ## Business rules
 
-_Empty in pass 1. Filled in pass 2 from the project lead's answers. Each rule names the question it came from._
+_Empty in pass 1. Filled in pass 2 from the answers to the open questions. Each rule names the question it came from._
 
 - BR1: …
 
@@ -80,8 +80,3 @@ External services (Ambassador calls), comms (email/SMS), Auth0, kiosk mode… Ma
 ### Categories checked, nothing to ask
 
 - …
-
-## Sign-off
-
-- [ ] Blocking questions answered
-- [ ] Approved by the project lead on <date>
