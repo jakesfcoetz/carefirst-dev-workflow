@@ -2,7 +2,7 @@
 
 Version: <app vX.Y / api vX.Y> · Jira epic: <KEY> · Owner: <name> · **Status: Draft**
 
-> **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It invented no business rules. Anything the screens imply but don't define is in **Open questions**.
+> **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It invented no business rules. Anything the screens imply but don't define is in **Open questions**, or, if it's technical, in **Left for developers**.
 
 ## Goal
 
@@ -19,7 +19,8 @@ One paragraph: what the user can do after this ships, and why. From the brief if
 
 **In scope (from the designs)**
 
-1. **<Screen>.** What it shows and does. *(assumed)* where inferred.
+1. **<Screen>** (drawn for: <desktop 1440 / tablet / mobile 375>). What it shows and does. *(assumed)* where inferred.
+   - **Variant: <state>** (`<node-id>`)
 
 **Out of scope (assumed):** …
 
@@ -63,7 +64,7 @@ External services and APIs, comms (email/SMS), identity provider, special device
 
 | # | Question | Why it blocks |
 |---|----------|---------------|
-| Q1 | Topic: a) … b) … | … |
+| Q1 | Topic, in plain language: a) … b) … | What it decides, in plain words |
 
 ### 🟡 Needed before tasks or implementation
 
@@ -78,5 +79,11 @@ External services and APIs, comms (email/SMS), identity provider, special device
 **Minor polish:** …  <!-- cosmetic nits on one line: spacing, sizes, punctuation, frame-name typos -->
 
 ### Categories checked, nothing to ask
+
+- …
+
+## Left for developers
+
+Technical gaps the designs leave open that a designer can't answer (how data is stored or found, endpoints, server checks, security). Not asked in this spec; developers settle them in phase 2 (dev flows).
 
 - …

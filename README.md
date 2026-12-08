@@ -22,7 +22,7 @@ Start a new session, then run a skill by name.
 
 | Skill | What it does |
 |---|---|
-| `/carefirst-figma-spec-questions` | Reads a feature's Figma designs (plus an optional short brief) and drafts a `spec.md` with a ranked list of open questions. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat (needs the Figma connector). |
+| `/carefirst-figma-spec-questions` | Reads a feature's Figma designs (plus an optional short brief) and drafts a `spec.md` with a ranked list of plain-language questions for designers: design and logic flow, confusing behaviour, wording and responsive layout. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat (needs the Figma connector). |
 
 ## Update
 

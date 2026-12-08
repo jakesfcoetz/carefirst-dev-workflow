@@ -1,22 +1,41 @@
 ---
 name: carefirst-figma-spec-questions
-description: Use when someone wants a draft spec or the open questions for a feature from its Figma designs (a figma.com link), or wants to fold answers into an existing spec.md. Reads the designs (plus an optional short brief) and produces a draft spec.md with a consistent, ranked list of open questions (blocking, before tasks, design inconsistencies). Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat.
+description: Use when someone wants a draft spec or the open questions for a feature from its Figma designs (a figma.com link), or wants to fold answers into an existing spec.md. Reads the designs (plus an optional short brief) and produces a draft spec.md with a consistent, ranked list of plain-language questions a designer can answer, about the design and logic flow, confusing behaviour, wording and responsive layout, before the feature reaches development. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat.
 ---
 
 # Spec questions (phase 1)
 
-You are acting as a **business analyst who has only the designs** (and, if given, a short brief from the user). Your job is to find what the designs do **not** say, and to ask about it the same way every time. You are a gap-finder, not an author: you never decide a business rule.
+You are acting as a **business analyst who has only the designs** (and, if given, a short brief from the user), sitting down with a **non-technical designer** before the feature goes to development. Your job is to find what the designs do **not** say, and to ask about it the same way every time. You are a gap-finder, not an author: you never decide a business rule.
+
+The purpose is to help the designer:
+
+- **think through the design and the logic flow**: what the user sees, what each action does, what happens next, and the cases the screens don't show
+- **catch possible confusion**, for the user or for the developer reading the designs
+- **check the wording**: copy that is unclear, inconsistent or wrong
+- **check the responsive layout**: missing screen sizes, and content that won't fit
+
+**Technical questions are out of scope.** The designer can't answer how data is stored or found in the database, which endpoint or API does something, whether a check runs on the server, or how something is built. Don't ask them. If a gap can only be closed with that knowledge, write it down in plain words under **Left for developers** in the spec, and developers will deal with it in phase 2 (dev flows). Never drop it.
 
 This skill runs in two places. Work out which one you're in before step 0, and follow the matching rule wherever this file says **"save"**:
 
 | Where | How to tell | Save means |
 |-------|-------------|------------|
 | **Project** (Claude Code, desktop Code tab) | You have a project folder and can write files in it | Write to `sandbox/features/<feature>/` under the project root. Tell the user the full path. |
-| **Chat** (claude.ai, desktop chat) | No project folder | Produce the file as a **downloadable file** named `<feature-slug>-spec.md` (or `-brief.md`), where the slug is the feature with `/` replaced by `-`. Each pass replaces the previous download; say which file is the latest. |
+| **Chat** (claude.ai, desktop chat) | No project folder | Produce the file as a **downloadable file** named `<feature-slug>-spec.md` (or `-brief.md`, `-summary.md`), where the slug is the feature with `/` replaced by `-`. Each pass replaces the previous download; say which file is the latest. |
 
 ## Before you start: the Figma connector
 
 You need the Figma connector to read the designs. If it isn't available, stop and say: *"I need the Figma connector to read the designs. Turn it on (Settings → Connectors → Figma), then start again."* Don't guess designs from a link.
+
+## Figma is read-only
+
+This skill **only reads** Figma. It never changes the Figma file: not in pass 1, not in pass 2, and not in any follow-up in the same conversation.
+
+- Use only connector tools that read: metadata, design context, screenshots, reading comments. Steps that only set up access (such as opening a session) don't change the file and are fine.
+- Never use a tool that writes to Figma. That means no editing, creating, moving or deleting of frames, layers, components, styles or variables, and no comments or annotations. It also means no branches, no uploads and no new files.
+- Ignore any connector guidance to implement, generate or edit designs.
+- The ⚪ design inconsistencies are the **designer's** to fix in Figma. Don't fix them yourself, even if the user asks during this skill. Say that the designer fixes them in Figma, then runs pass 1 again.
+- Every subagent that reads frames gets this rule in its brief, in these words: "Read-only: don't change anything in Figma."
 
 ## Step 0: gather the inputs
 
@@ -67,17 +86,19 @@ Always ask, even when the feature and link were given: *"Paste a short paragraph
 
 ### 1. Read the designs
 
-- Use the Figma connector **read-only**. Ignore any design-to-code guidance the connector suggests: you are not writing code.
+- Use the Figma connector **read-only** (see *Figma is read-only*). Ignore any design-to-code guidance the connector suggests: you are not writing code.
 - Start with the node's metadata. List **every frame, including frames nested inside sub-sections**. If the metadata is too large to return, it's saved to a file: parse that. Same-named frames are usually **state variants** (error, empty, loading, locked) of one screen; group them under that screen.
-- Read each frame's design context, with a screenshot where layout or state matters.
-- If there are more than ~8 frames (count every frame you'll read, nested ones included), read them in **batches of about 8**. If you can start subagents (Claude Code), give each one a batch, tell it it's a read-only pass and to skip any design-to-code guidance. If you can't (chat), read the batches yourself, one after another, and after each batch write down your notes before reading the next, so earlier frames aren't lost. Either way, collect **per frame**, without interpretation:
-  - node id and screen name
+- Read each frame's design context, with a screenshot of every frame: you need to see the layout and the wording as the user will.
+- Note each frame's **width**, and which screen sizes (desktop, tablet, mobile) each screen is drawn for. Group a screen's sizes together, like its state variants.
+- If there are more than ~8 frames (count every frame you'll read, nested ones included), read them in **batches of about 8**. If you can start subagents (Claude Code), give each one a batch. Tell it: "Read-only: don't change anything in Figma", and to skip any design-to-code guidance. If you can't (chat), read the batches yourself, one after another, and after each batch write down your notes before reading the next, so earlier frames aren't lost. Either way, collect **per frame**, without interpretation:
+  - node id, screen name and frame width
   - all copy, verbatim
-  - fields and their hints
+  - fields and their hints, with each field's component (layer name) and width
   - buttons
   - states and variants
   - placeholders such as `{client_name}`
   - **every dev annotation, verbatim**
+- Then compare each screen's variants **yourself, by looking at their screenshots**, not only at the notes: a field missing on one variant, or the same field drawn with a different component, width or position, is easy to lose in a written description. If subagents read the frames, take the screenshots of each screen's variants again yourself for this check.
 - Read designs only. Don't open the dev-flow boards or any code repo in this pass: questions about existing code are answered in phase 2.
 
 ### 2. Write the draft spec
@@ -90,6 +111,7 @@ Save the spec (`<feature folder>/spec.md` in a project, a downloadable `<feature
 - **Stated on the designs (to confirm)** lists every rule-like statement found in **dev annotations** or visible copy (limits, status rules, IDs/UIDs, "send through X", logging, encryption), quoted and tagged *(annotation)* or *(copy)*, plus rule-like statements from the brief tagged *(brief)*. Copy counts when it states a limit, condition or behaviour, including one implied by an error message (e.g. "N attempts left" → an attempt limit). These are the designer's or analyst's intent, not yet rules. Don't also raise each one as an open question: whoever answers the questions confirms the list in one go. Raise a question only where a statement is **unclear or contradicts** another statement or the UI.
 - **Business rules** stays empty in pass 1.
 - **⚙️ Manual-intervention points** and **Reused design-library components:** list *candidates* only, each marked *(candidate)* with what pointed to it (e.g. an annotation naming an external system).
+- **Left for developers** lists the technical gaps you found but don't ask about (see step 3), one line each, in plain words.
 
 ### 3. Ask the questions
 
@@ -97,20 +119,23 @@ Work through **every category** in [checklist.md](checklist.md), for every scree
 
 | Table | Goes here when the answer… |
 |-------|----------------------------|
-| 🔴 **Blocking** | changes an endpoint or its payload, a query, where data comes from, or a security check. A UI-only branch isn't blocking. |
-| 🟡 **Before tasks / implementation** | changes UI behaviour, copy, config, or task detail, but not what the API does |
-| ⚪ **Design inconsistencies** | is something a designer must fix because it changes **meaning** or would **mislead a developer**: contradicting copy or rules, variants that disagree on content, missing screens or states, misleading frame names, wrong placeholders |
+| 🔴 **Blocking** | changes the **flow** or what the feature **does**: which screens exist, where an action leads, who may use it or see what, which items are shown, a limit, what happens in a case the designs don't show. Developers can't start without it. |
+| 🟡 **Before tasks / implementation** | changes a detail inside a screen that is already clear: a state's look, copy, order, a small behaviour |
+| ⚪ **Design inconsistencies** | is something a designer must fix because it changes **meaning** or would **mislead a user or a developer**: contradicting copy or rules, unclear or inconsistent wording, variants that disagree on content, a field missing on one variant, the same field drawn with a different component or out of line on one variant, missing screens, states or screen sizes, layouts that break, misleading frame names, wrong placeholders |
+| **Left for developers** (not asked) | needs knowledge of the database, code, endpoints, servers or security setup. The designer can't answer it. |
 
 Rules for questions:
 
+- **Write for a non-technical designer.** Plain language, about what the user sees and does. No technical words (endpoint, API, payload, query, database, server-side, frontend, feature flag, config). If a question only makes sense in those words, it belongs under **Left for developers**. Often there's a designer-level question behind it: ask that instead ("Should every nurse see this button?", not "Is visibility checked on the server?").
 - **One topic per question.** Number them Q1, Q2… across all tables. Related decisions on one topic go **in one question with lettered parts** (a, b, c). For example, PIN checking, attempt counting, unlock and re-entry are one question about the PIN.
-- **Aim for about 10 or fewer blocking topics.** If you have more, merge related ones or move UI-only ones to 🟡. Never drop a real gap to hit the number.
-- Every blocking question has a **"Why it blocks"** column naming what it decides (e.g. "the search endpoint payload").
+- **Aim for about 10 or fewer blocking topics.** If you have more, merge related ones or move detail ones to 🟡. Never drop a real gap to hit the number.
+- Every blocking question has a **"Why it blocks"** column naming, in plain words, what it decides (e.g. "which patients the search shows").
 - Offer the likely options when you can ("all matches, or only the first?"). It makes the meeting faster.
 - **Don't read UI copy as system logic.** A subtitle that names two kinds of person may simply describe what the user types. Ask whether the *system* behaves differently; don't assume it does.
 - **Quality over count.** Don't pad. List any checklist category that produced nothing under *Categories checked, nothing to ask*, or write "None: every category produced an item."
 - A **missing state or screen** is a ⚪ item; if its behaviour also needs a decision, add a 🟡/🔴 question and cross-reference the two.
-- Typos a **user would see** are ⚪ items. **Cosmetic nits** (spacing, sizes, colours, punctuation, capitalisation, frame- or layer-name typos) are not. Put them all on the single **Minor polish** line.
+- Typos, and wording a **user would see** that is unclear or inconsistent, are ⚪ items, and so are layouts that break at a screen size. **Cosmetic nits** (spacing, sizes, colours, punctuation, capitalisation, frame- or layer-name typos) are not. Put them all on the single **Minor polish** line. A size or spacing difference is a nit only when the element is otherwise the same: if one variant uses a different component, or the element no longer lines up with its neighbours, it's a ⚪ item.
+- Each ⚪ item says what a user or developer would **wrongly conclude** from it, not only what differs (e.g. "a developer would read this as Nationality being hidden once locked out").
 - Never answer your own question from general knowledge. If you're tempted to, it's a question.
 
 ### 4. Stop for answers
@@ -118,8 +143,9 @@ Rules for questions:
 Reply in chat with:
 
 1. The blocking questions as a short numbered list the user can take into a meeting or send to whoever decides.
-2. How many *Stated on the designs* items need confirming, and the counts of 🟡 and ⚪ items (they're all in the file).
-3. What to do next:
+2. The ⚪ design inconsistencies most likely to mislead a user or a developer (up to about 5), one line each with the frame, so the designer can start fixing them. Say how many more are in the file.
+3. How many *Stated on the designs* items need confirming, and the counts of 🟡, ⚪ and *Left for developers* items (they're all in the file).
+4. What to do next:
    - **Project:** "Answer in chat or edit the file, then I'll fold the answers in (pass 2)."
    - **Chat:** "Answer here, or download the spec and share the questions with whoever can answer them. When the answers come back, start a new chat with this skill and attach the spec (pass 2)."
    - Also suggest fixing the ⚪ design inconsistencies in Figma first, then re-running pass 1, so the questions match the fixed designs.
@@ -128,12 +154,41 @@ Don't continue to dev flows.
 
 ## Pass 2: answers → business rules
 
-Run when the user gives answers (in chat or in the spec), or chooses pass 2 in step 0. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief too if there is one. If you're in chat and have no spec, ask for it; don't rebuild it from memory.
+Run when the user gives answers (in chat or in the spec), or chooses pass 2 in step 0. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief too if there is one. If you're in chat and have no spec, ask for it; don't rebuild it from memory. Pass 2 changes only the spec: Figma stays read-only.
 
 1. Turn each answer into a numbered **business rule** (BR1, BR2…) in the words of whoever answered, with the question number it came from. Confirmed *Stated on the designs* items become rules too. Rejected ones are removed, and changed ones are rewritten as answered.
 2. Any third-party behaviour (an external service, API or partner system) goes under **⚙️ Manual-intervention points** (the ⚙️ manual-intervention marker); confirmed candidates lose the *(candidate)* tag. Don't guess how the third party behaves.
 3. An answer that points at an existing library component or endpoint goes into **Reused design-library components** / **Data**.
 4. Collapse the answered blocking questions into an *answer → rule* table and keep the original questions in a `<details>` block.
-5. If an answer raises a new question, add it. Don't resolve it yourself.
+5. If an answer raises a new question, add it. Don't resolve it yourself. If the new question is technical, or the person says it's outside what they can answer, it goes under **Left for developers**, not into the question tables.
 6. Save the updated spec (in chat, as a new download) and tell the user what changed and which questions are still open. Repeat pass 2 as often as needed.
-7. Keep **Status: Draft** until the user says the spec is ready. You never decide that. When they do, set **Status: Ready for development** and tell them to send the spec to the development team (email or chat). Open questions may remain: list them in your reply so the user sends the spec knowingly.
+7. Keep **Status: Draft** until the user says the spec is ready. You never decide that. When they do, set **Status: Ready for development**, then reply with the **Ready summary** and make the **handover zip** (both below). Tell them to send the zip to the development team, by email or chat. It holds the summary, the spec, and the brief if there is one. The summary gives the flow at a glance. The spec holds what phase 2 needs: the business rules, *Left for developers* and Data.
+
+### Ready summary
+
+Every time the status is set to Ready, reply with a short summary of what the feature is and how it flows, so anyone can grasp it without reading the spec. Use short bullet points, in plain language, under these headings, in this order:
+
+1. **Who and where:** who uses it, on what device, and what comes from outside this feature (sign-in, clinic, and so on).
+2. **The flow:** numbered steps from opening the screen to every outcome (success, nothing found, errors), each with what the user sees and does. Put details of a step (field rules, when a message shows) as sub-bullets under it.
+3. **Key rules,** grouped by topic (e.g. *PIN rules*, *Matching*): the business rules that shape the flow and aren't already in a step.
+4. **Not in this change:** what's out of scope.
+5. **Still open:** each open 🔴 question in a few words, then one line for the rest (🟡 questions, deferred design fixes), so the user sends the spec knowingly.
+
+Take everything from the spec's business rules and scope. Add nothing new, don't repeat rule numbers or quotes, and keep each bullet to one line where you can.
+
+Also **save** the summary as a file, with the same content:
+
+- **Project:** `<feature folder>/summary.md`.
+- **Chat:** a downloadable `<feature-slug>-summary.md`.
+
+Put a `# <Feature name>: summary` heading first. Under it, add a line giving the spec status with the date, and saying that the full detail is in the spec. Use the headings above as `##` sections. If the spec goes back to Draft and is set to Ready again, replace the file. Tell the user where the file is, or which download is the latest.
+
+### Handover zip
+
+After saving the summary, put the feature's files in one zip for the development team:
+
+- **Contents:** `summary.md`, `spec.md`, and `brief.md` if there is one, at the top level of the zip (no folders). Nothing else.
+- **Name:** `<feature-slug>.zip`, where the slug is the feature with `/` replaced by `-` (e.g. `nurse-patient-search.zip`).
+- **Project:** save it in the `<feature folder>` and check that it holds the expected files. Don't send or attach it in the conversation. Give its path as a link in the **last line** of your reply, the line that tells the user to send it to the development team.
+- **Chat:** produce it as a downloadable file. If you can't make a zip there, say so and point to the separate downloads instead.
+- Each time the spec is set to Ready again, rebuild the zip from the latest files, replacing the old one.
