@@ -44,7 +44,7 @@ Third-party behaviour the designs can't define. The flows draw these steps and f
 
 ## Reused design-library components
 
-Existing components (design library / `@carefirst/library`) or endpoints this feature uses, so AI doesn't rebuild them.
+Existing components (design library / shared component library) or endpoints this feature uses, so AI doesn't rebuild them.
 
 - … *(candidate)*
 
@@ -55,7 +55,7 @@ Existing components (design library / `@carefirst/library`) or endpoints this fe
 
 ## Integrations
 
-External services (Ambassador calls), comms (email/SMS), Auth0, kiosk mode… Mark third-party behaviour ⚙️ MANUAL.
+External services and APIs, comms (email/SMS), identity provider, special device modes… Mark third-party behaviour ⚙️ MANUAL.
 
 ## Open questions
 

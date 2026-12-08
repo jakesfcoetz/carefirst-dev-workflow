@@ -20,11 +20,11 @@ You need the Figma connector to read the designs. If it isn't available, stop an
 
 ## Step 0: gather the inputs
 
-Collect three inputs **in this order**. If the user's message already contains one (for example `nurse/patient-history https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message**, in plain chat, and wait for the answer before the next one, so a link or paragraph can be pasted cleanly.
+Collect three inputs **in this order**. If the user's message already contains one (for example `my-app/sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message**, in plain chat, and wait for the answer before the next one, so a link or paragraph can be pasted cleanly.
 
 ### a. Feature
 
-If no feature was given, ask: *"Which feature is this? Give a name, with sub-folders if you like, e.g. `nurse/patient-history`."*
+If no feature was given, ask: *"Which feature is this? Give it a short name. To group features, put the app or area first, e.g. `app-name/feature-name`."*
 
 Clean the name: strip leading `./` and `/`, a trailing `/`, and a leading `sandbox/features/` or `sandbox/` if the user typed it anyway. Refuse a name containing `..` and ask for another.
 
@@ -32,9 +32,9 @@ Clean the name: strip leading `./` and `/`, a trailing `/`, and a leading `sandb
 
 | Given | Feature folder |
 |-------|----------------|
-| `patient-history` | `sandbox/features/patient-history/` |
-| `nurse/patient-history` | `sandbox/features/nurse/patient-history/` |
-| `sandbox/features/nurse/patient-history` | `sandbox/features/nurse/patient-history/` (prefix not doubled) |
+| `sign-up` | `sandbox/features/sign-up/` |
+| `my-app/sign-up` | `sandbox/features/my-app/sign-up/` |
+| `sandbox/features/my-app/sign-up` | `sandbox/features/my-app/sign-up/` (prefix not doubled) |
 
 Create the folder, and any missing parents, when you write the first file. Below, **`<feature folder>`** means this path.
 
@@ -131,7 +131,7 @@ Don't continue to dev flows.
 Run when the user gives answers (in chat or in the spec), or chooses pass 2 in step 0. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief too if there is one. If you're in chat and have no spec, ask for it; don't rebuild it from memory.
 
 1. Turn each answer into a numbered **business rule** (BR1, BR2…) in the words of whoever answered, with the question number it came from. Confirmed *Stated on the designs* items become rules too. Rejected ones are removed, and changed ones are rewritten as answered.
-2. Any third-party behaviour (an Ambassador or another external service) goes under **⚙️ Manual-intervention points** (the ⚙️ manual-intervention marker); confirmed candidates lose the *(candidate)* tag. Don't guess how the third party behaves.
+2. Any third-party behaviour (an external service, API or partner system) goes under **⚙️ Manual-intervention points** (the ⚙️ manual-intervention marker); confirmed candidates lose the *(candidate)* tag. Don't guess how the third party behaves.
 3. An answer that points at an existing library component or endpoint goes into **Reused design-library components** / **Data**.
 4. Collapse the answered blocking questions into an *answer → rule* table and keep the original questions in a `<details>` block.
 5. If an answer raises a new question, add it. Don't resolve it yourself.

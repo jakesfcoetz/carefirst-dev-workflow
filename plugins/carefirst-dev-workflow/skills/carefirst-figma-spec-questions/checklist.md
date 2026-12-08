@@ -4,7 +4,7 @@ Check **every screen** against **every category**. Group what you find by topic:
 
 ## 1. Access and identity
 
-- Who uses this screen (nurse, patient, admin, kiosk)? Is it behind login, a PIN, or nothing?
+- Who uses this screen (each user role, admins, a shared device)? Is it behind login, a PIN, or nothing?
 - Is any attempt limit or lockout enforced **server-side**, or only in the UI? What resets it?
 - Does a re-entry (Back, Try Again, next lookup) require authenticating again?
 
@@ -30,7 +30,7 @@ Check **every screen** against **every category**. Group what you find by topic:
 ## 5. Where each value comes from
 
 - For every value on screen: our database, a calculation, or a **third party**?
-- **Always ask:** *"Does any of this data or status come from a third party (an Ambassador or another external service)?"* Anything that does gets the ⚙️ MANUAL marker: the step is drawn, and a developer finishes it by hand.
+- **Always ask:** *"Does any of this data or status come from a third party (an external service, API or partner system)?"* Anything that does gets the ⚙️ MANUAL marker: the step is drawn, and a developer finishes it by hand.
 
 *Third-party sources are often only visible in dev annotations, or not at all.*
 
@@ -50,7 +50,7 @@ Check **every screen** against **every category**. Group what you find by topic:
 
 ## 8. Communications
 
-- Who can receive (any address, only the patient's, a list)? How many recipients?
+- Who can receive (any address, only the account holder's, a list)? How many recipients?
 - Which template, and where does each placeholder's value come from?
 - Attachments: which ones, encrypted? Password from what, and what if that value is missing?
 
@@ -60,7 +60,7 @@ Check **every screen** against **every category**. Group what you find by topic:
 
 ## 10. Modes and configuration
 
-- Kiosk vs normal mode differences.
+- Differences between modes or devices (e.g. a shared or kiosk device vs normal use).
 - Client-specific behaviour or copy (`{client_*}` placeholders, support contact, branding).
 - Feature flags or per-clinic settings.
 
@@ -70,9 +70,9 @@ Check **every screen** against **every category**. Group what you find by topic:
 - Session timeout on viewed data? What happens to data in the browser after leaving?
 - Hand-offs to other flows: what is carried across (e.g. a value entered here, passed into the next flow)?
 
-## 12. Personal and medical data
+## 12. Personal and sensitive data
 
-- Is viewing this data audited (who saw which patient, when)?
+- Is viewing this data audited (who saw whose record, when)?
 - Should identifiers be masked on any screen?
 
 ## 13. Design consistency (⚪ table, not open questions)
