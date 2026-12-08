@@ -2,7 +2,7 @@
 
 Version: <app vX.Y / api vX.Y> · Jira epic: <KEY> · Owner: <name> · **Status: Draft**
 
-> **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It invented no business rules. Anything the screens imply but don't define is in **Open questions**, or, if it's technical, in **Left for developers**.
+> **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It glanced at the rest of the page for context only (see *Context read*). It invented no business rules. Anything the screens imply but don't define is in **Open questions**, or, if it's technical, in **Left for developers**.
 
 ## Goal
 
@@ -10,10 +10,23 @@ One paragraph: what the user can do after this ships, and why. From the brief if
 
 ## Figma
 
-- Design (Ready for dev): <file → page/section> (`<node-id>`)
-  - <Screen> `<node-id>` · <Screen> `<node-id>` · …
-  <!-- List every frame link explicitly: the Figma connector can't search by "Ready for dev" status. -->
+- Design (Ready for dev): [<file → page/section>](<figma link>) (`<node-id>`)
+  - [<Screen>](<frame link>) `<node-id>` · [<Screen>](<frame link>) `<node-id>` · …
+  <!-- List every frame link explicitly: the Figma connector can't search by "Ready for dev" status.
+       <figma link> is the link the user gave, without extra parameters such as `t=`.
+       <frame link> is the same link with `node-id=` set to that frame's id, `:` written as `-`. -->
 - Dev-flow boards affected: <links>
+
+### Context read (not in scope)
+
+Page: [<page name>](<page link>) (`<page-id>`). Looked at for context only: none of it is in this change.
+
+| Section | Role | What it informed |
+|---------|------|------------------|
+| [<Section>](<section link>) `<node-id>` | **focus** | This spec |
+| [<Section>](<section link>) `<node-id>` | context: where the user comes from | e.g. how the user reaches the first screen |
+| [<Section>](<section link>) `<node-id>` | context: where it leads | e.g. the screen after a success |
+| <Section> `<node-id>` | not looked at | |
 
 ## Scope
 
@@ -74,7 +87,9 @@ External services and APIs, comms (email/SMS), identity provider, special device
 
 ### ⚪ Design inconsistencies to send back to design
 
-- …
+<!-- Numbered on from the last 🟡 question, so each can be answered by number. -->
+
+- **Qn** · <frame> (`<node-id>`): what differs, and what a user or developer would wrongly conclude.
 
 **Minor polish:** …  <!-- cosmetic nits on one line: spacing, sizes, punctuation, frame-name typos -->
 

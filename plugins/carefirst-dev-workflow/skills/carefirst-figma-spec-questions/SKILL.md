@@ -68,6 +68,8 @@ For pass 2, skip b and c and go to *Pass 2*.
 
 If no link was given, ask: *"Paste the Figma link to the section or frame holding the Ready-for-dev screens (Copy link to selection)."* It must be a figma.com link with a `node-id`; if it isn't, say so and ask again.
 
+The linked node is the **focus**: the only part of the file the spec covers. The rest of the page it sits on is **context** (see step 1b). The connector can't see Figma's "Ready for dev" mark, so the link is how the user says which part is ready.
+
 ### c. Feature brief (optional)
 
 Always ask, even when the feature and link were given: *"Paste a short paragraph about the feature: what it's for, who uses it, anything the screens can't show. Or say **skip**."*
@@ -101,12 +103,30 @@ Always ask, even when the feature and link were given: *"Paste a short paragraph
 - Then compare each screen's variants **yourself, by looking at their screenshots**, not only at the notes: a field missing on one variant, or the same field drawn with a different component, width or position, is easy to lose in a written description. If subagents read the frames, take the screenshots of each screen's variants again yourself for this check.
 - Read designs only. Don't open the dev-flow boards or any code repo in this pass: questions about existing code are answered in phase 2.
 
+### 1b. Read the page around it (context)
+
+The file usually holds the whole app, and only the focus is ready for this version. The rest of the page shows where the user comes from and where the focus leads. Read it **lightly**, for context only.
+
+1. **Find the page.** List the file's pages (metadata with no node id). Then read the metadata of one page at a time, the most likely by name first, until you find the focus's node id in it. A large page's metadata is saved to a file: search the file for the id. If the link points to a page itself, the whole page is the focus and there's no separate context: say so, and suggest a section link next time. If you can't find or read the page, go on without context and say so in the spec and the reply.
+2. **Outline the page.** From the page's metadata, list its sections and their top-level frames (name, node id, width). Skip hidden layers. Mark which one is the focus.
+3. **Pick the context sections:** the ones the focus connects to. Judge that from the section and frame names, and from the focus's buttons and copy: the screen the user comes from, and the screens its actions lead to (Back, Continue, a success screen, a link to another part of the app). Usually one to three sections. Don't pick sections just because they're on the page.
+4. **Look at them, don't study them.** Take a screenshot of each frame in the context sections, up to about 8 frames in all. Don't read their design context, and don't run the checklist on them. Subagents get the same read-only rule.
+
+How context may be used:
+
+- **It informs:** the *Goal*, where the flow starts and where it leads, design-library parts that other screens already use, and words the app already uses.
+- **It never decides.** Context isn't scope and isn't a business rule, and it never answers a question by itself, the same as the brief. If a context screen suggests an answer (e.g. the Back button seems to lead to *Home*), the question becomes "confirm: …", naming the context frame.
+- **No questions about context screens** for their own sake: they aren't in this change.
+- **Where the focus disagrees with the context** (the same thing drawn with a different component, or worded differently, on another screen), raise a ⚪ item and name both frames.
+
 ### 2. Write the draft spec
 
 Save the spec (`<feature folder>/spec.md` in a project, a downloadable `<feature-slug>-spec.md` in chat), built from [template.md](template.md). Step 0 already checked whether one exists.
 
 - **Header:** leave Version / Jira epic / Owner as placeholders unless the designs or the brief state them. **Status: Draft.**
-- **Goal:** from the brief if there is one, otherwise from what the screens show, marked *(assumed)*.
+- **Figma:** link the design and every frame, so a developer opens each with one click. The design link is the figma.com link the user gave, kept to its file and `node-id` (drop extra parameters such as `t=`). A frame's link is the same link with `node-id=` set to the frame's id, with `:` written as `-` (frame `8096:11744` → `node-id=8096-11744`). Keep the node id in text next to each link too.
+- **Goal:** from the brief if there is one, otherwise from what the screens show, marked *(assumed)*. Context can help: mark what came from it *(context)*.
+- **Context read (not in scope)**, under *Figma*: the page (linked), its outline with the focus marked, the context sections you looked at (linked, with what each informed), and any you couldn't read. Context sections never appear under *Scope*.
 - **Scope** lists what the screens show, screen by screen, with state variants under their screen. Mark anything you inferred with *(assumed)*.
 - **Stated on the designs (to confirm)** lists every rule-like statement found in **dev annotations** or visible copy (limits, status rules, IDs/UIDs, "send through X", logging, encryption), quoted and tagged *(annotation)* or *(copy)*, plus rule-like statements from the brief tagged *(brief)*. Copy counts when it states a limit, condition or behaviour, including one implied by an error message (e.g. "N attempts left" → an attempt limit). These are the designer's or analyst's intent, not yet rules. Don't also raise each one as an open question: whoever answers the questions confirms the list in one go. Raise a question only where a statement is **unclear or contradicts** another statement or the UI.
 - **Business rules** stays empty in pass 1.
@@ -127,10 +147,10 @@ Work through **every category** in [checklist.md](checklist.md), for every scree
 Rules for questions:
 
 - **Write for a non-technical designer.** Plain language, about what the user sees and does. No technical words (endpoint, API, payload, query, database, server-side, frontend, feature flag, config). If a question only makes sense in those words, it belongs under **Left for developers**. Often there's a designer-level question behind it: ask that instead ("Should every nurse see this button?", not "Is visibility checked on the server?").
-- **One topic per question.** Number them Q1, Q2… across all tables. Related decisions on one topic go **in one question with lettered parts** (a, b, c). For example, PIN checking, attempt counting, unlock and re-entry are one question about the PIN.
+- **One topic per question.** Number them Q1, Q2… across all tables, ⚪ items included: they continue after the last 🟡 question, so every item can be answered by number. Related decisions on one topic go **in one question with lettered parts** (a, b, c). For example, PIN checking, attempt counting, unlock and re-entry are one question about the PIN.
 - **Aim for about 10 or fewer blocking topics.** If you have more, merge related ones or move detail ones to 🟡. Never drop a real gap to hit the number.
 - Every blocking question has a **"Why it blocks"** column naming, in plain words, what it decides (e.g. "which patients the search shows").
-- Offer the likely options when you can ("all matches, or only the first?"). It makes the meeting faster.
+- Offer the likely options when you can ("all matches, or only the first?"). It makes answering faster.
 - **Don't read UI copy as system logic.** A subtitle that names two kinds of person may simply describe what the user types. Ask whether the *system* behaves differently; don't assume it does.
 - **Quality over count.** Don't pad. List any checklist category that produced nothing under *Categories checked, nothing to ask*, or write "None: every category produced an item."
 - A **missing state or screen** is a ⚪ item; if its behaviour also needs a decision, add a 🟡/🔴 question and cross-reference the two.
@@ -140,21 +160,29 @@ Rules for questions:
 
 ### 4. Stop for answers
 
-Reply in chat with:
+The person running the skill is the one who answers. Show them **every** question and **every** ⚪ item in the reply, so they can answer without opening the file. Keep it concise. Reply in chat with:
 
-1. The blocking questions as a short numbered list the user can take into a meeting or send to whoever decides.
-2. The ⚪ design inconsistencies most likely to mislead a user or a developer (up to about 5), one line each with the frame, so the designer can start fixing them. Say how many more are in the file.
-3. How many *Stated on the designs* items need confirming, and the counts of 🟡, ⚪ and *Left for developers* items (they're all in the file).
-4. What to do next:
-   - **Project:** "Answer in chat or edit the file, then I'll fold the answers in (pass 2)."
-   - **Chat:** "Answer here, or download the spec and share the questions with whoever can answer them. When the answers come back, start a new chat with this skill and attach the spec (pass 2)."
+1. One line naming the focus and the page, and the context sections you looked at (e.g. "Focus: *Patient Search* on page *Patient History Look up*; context: *Home*, *Patient Selection*").
+2. Three headed lists, in this order, using the spec's numbers:
+   - **🔴 Blocking:** every blocking question.
+   - **🟡 Before implementation:** every 🟡 question.
+   - **⚪ Design inconsistencies:** every ⚪ item, each asked as **one question** with its frame (e.g. "Max attempts exceeded (`7556:32477`): should the Nationality dropdown be there, or is it hidden on purpose once locked out?"). The spec keeps the longer note on what a user or developer would wrongly conclude.
+   
+   Each question gets a bold topic and one line. Put lettered parts as sub-bullets, one line each. Leave out the *Why it blocks* column: it stays in the spec.
+3. The **Minor polish** line.
+4. How many *Stated on the designs* items need confirming, and how many *Left for developers* items there are (both are in the file, not asked here).
+5. What to do next:
+   - **Project:** "Answer here by number (e.g. "1a: only National ID"), and I'll fold the answers in (pass 2)."
+   - **Chat:** "Answer here by number (e.g. "1a: only National ID"), and I'll fold the answers in (pass 2). If you answer later, start a new chat with this skill and attach the spec."
+   
+   Answers come in through the chat only. Don't suggest editing the spec to answer.
    - Also suggest fixing the ⚪ design inconsistencies in Figma first, then re-running pass 1, so the questions match the fixed designs.
 
 Don't continue to dev flows.
 
 ## Pass 2: answers → business rules
 
-Run when the user gives answers (in chat or in the spec), or chooses pass 2 in step 0. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief too if there is one. If you're in chat and have no spec, ask for it; don't rebuild it from memory. Pass 2 changes only the spec: Figma stays read-only.
+Run when the user gives answers in chat, or chooses pass 2 in step 0. If they chose pass 2 but haven't given answers yet, show the questions still open in the spec, laid out as in step 4, and ask them to answer by number. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief too if there is one. If you're in chat and have no spec, ask for it; don't rebuild it from memory. Pass 2 changes only the spec: Figma stays read-only.
 
 1. Turn each answer into a numbered **business rule** (BR1, BR2…) in the words of whoever answered, with the question number it came from. Confirmed *Stated on the designs* items become rules too. Rejected ones are removed, and changed ones are rewritten as answered.
 2. Any third-party behaviour (an external service, API or partner system) goes under **⚙️ Manual-intervention points** (the ⚙️ manual-intervention marker); confirmed candidates lose the *(candidate)* tag. Don't guess how the third party behaves.
@@ -181,7 +209,7 @@ Also **save** the summary as a file, with the same content:
 - **Project:** `<feature folder>/summary.md`.
 - **Chat:** a downloadable `<feature-slug>-summary.md`.
 
-Put a `# <Feature name>: summary` heading first. Under it, add a line giving the spec status with the date, and saying that the full detail is in the spec. Use the headings above as `##` sections. If the spec goes back to Draft and is set to Ready again, replace the file. Tell the user where the file is, or which download is the latest.
+Put a `# <Feature name>: summary` heading first. Under it, add a line giving the spec status with the date, and saying that the full detail is in the spec, then a `Designs:` line with the design's Figma link from the spec. Start the chat reply with that link too. Use the headings above as `##` sections. If the spec goes back to Draft and is set to Ready again, replace the file. Tell the user where the file is, or which download is the latest.
 
 ### Handover zip
 
