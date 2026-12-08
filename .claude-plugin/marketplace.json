@@ -1,0 +1,14 @@
+{
+  "name": "carefirst",
+  "owner": {
+    "name": "CareFirst development"
+  },
+  "description": "CareFirst department plugins for AI-assisted development.",
+  "plugins": [
+    {
+      "name": "carefirst-dev-workflow",
+      "source": "./plugins/carefirst-dev-workflow",
+      "description": "CareFirst AI-assisted development workflow: designs \u2192 spec \u2192 dev flows \u2192 tasks \u2192 code \u2192 review, with a human sign-off at every step."
+    }
+  ]
+}
