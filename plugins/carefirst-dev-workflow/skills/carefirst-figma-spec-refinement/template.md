@@ -1,6 +1,7 @@
 # <Feature name>
 
-Version: <app vX.Y / api vX.Y> · Jira epic: <KEY> · Owner: <name> · **Status: Draft**
+App: <app> · Owner: <name> · **Status: Draft**
+<!-- Leave out "App: <app> · " when no app was picked. -->
 
 > **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It glanced at the rest of the page for context only (see *Context read*). It invented no business rules. Anything the screens imply but don't define is in **Open questions**, or, if it's technical, in **Left for developers**.
 

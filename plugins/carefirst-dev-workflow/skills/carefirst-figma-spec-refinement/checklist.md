@@ -2,14 +2,16 @@
 
 Check **every screen** against **every category**. Group what you find by topic: one numbered question per topic, with lettered parts. The "Always ask" lines are asked on every feature, even if the designs seem to answer them: they caught real gaps before.
 
-Ask in plain language, as you would ask a designer. Each category ends with what it **doesn't** ask: those technical points go under **Left for developers** in the spec, if the designs leave them open.
+Ask in plain language, as you would ask a designer, **in the app's own terms**: use the kinds of user, places and things this app has (from the app picked, the brief, the copy and the frame names), not the words of another app. The examples below come from different apps; they show the kind of question, not the words to use. A line that doesn't fit this app (e.g. no shared device, no messages sent) produces nothing; a category where nothing fits goes under *Categories checked, nothing to ask*.
+
+Each category ends with what it **doesn't** ask: those technical points go under **Left for developers** in the spec, if the designs leave them open.
 
 ## 1. Who uses it
 
-- Who uses this screen: which kinds of user, admins, a shared device in the clinic? Do they have to sign in, enter a PIN, or nothing?
+- Who uses this screen: which kinds of user (e.g. patients, nurses, practice staff, admins), and on whose device (their own, or one shared at a practice or site)? Do they have to sign in, enter a PIN or code, or nothing?
 - Does everyone see the same thing, or do some people see more, less or nothing?
 - After too many wrong tries, what does the user see, and how do they get going again?
-- Going Back, pressing Try Again, or starting a new lookup: does the user have to sign in or enter the PIN again?
+- Going Back, pressing Try Again, or starting a new lookup: does the user have to sign in or confirm who they are again?
 
 *Example: "Invalid code – 2 attempts left" → how many tries, and what happens after the last one?*
 
@@ -18,7 +20,7 @@ Ask in plain language, as you would ask a designer. Each category ends with what
 ## 2. What the user enters
 
 - For every field: required? What does a valid entry look like (format, length, allowed characters)? What message shows when it's wrong, and when (while typing, or on submit)?
-- Does one field change what another accepts (e.g. Nationality with ID number)?
+- Does one field change what another accepts (e.g. a country or document type changing which ID number is valid)?
 - Is what the user typed shown back to them as typed, or tidied up or partly hidden?
 
 *Not asked (developers):* where the validation runs.
@@ -26,13 +28,13 @@ Ask in plain language, as you would ask a designer. Each category ends with what
 ## 3. Searching and finding
 
 - What should count as a match: the exact text, part of it, upper or lower case?
-- What does the user see with no matches, one match, or many? Can one search bring back related people (dependants, guarantors)?
+- What does the user see with no matches, one match, or many? Can one search bring back related records (e.g. family members, linked accounts)?
 
 *Not asked (developers):* how the search runs against the stored data.
 
 ## 4. What is shown, and to whom
 
-- Which items does the user see: all of them, this client's, this clinic's, only their own?
+- Which items does the user see: all of them, only this client's, practice's or site's, only their own?
 - In what order? Is there a limit, paging, or a date range?
 - Are any details partly hidden (ID number, phone, email)?
 
@@ -69,15 +71,15 @@ Ask in plain language, as you would ask a designer. Each category ends with what
 
 ## 9. Reuse
 
-- **Always ask:** *"Does an existing design-library component already do this?"* (code or PIN input, search, document viewer, cards…)
+- **Always ask:** *"Does an existing design-library component already do this?"* (code or PIN input, search, date picker, document viewer, cards, lists…)
 
 *Not asked (developers):* whether existing code or an existing endpoint already does it.
 
-## 10. Different devices, clients and clinics
+## 10. Different devices, clients and sites
 
-- Does the screen behave differently on a shared clinic device than on a person's own device?
+- Does the screen behave differently on a shared device (e.g. at a practice or site) than on a person's own device, or in the app versus a browser?
 - Does copy, branding or behaviour change per client (`{client_*}` placeholders, support contact, logo)?
-- Does anything change per clinic, or switch on later?
+- Does anything change per practice, clinic or site, or switch on later?
 
 ## 11. Getting around
 
@@ -105,7 +107,7 @@ Ask in plain language, as you would ask a designer. Each category ends with what
 
 - Which screen sizes is each screen drawn for (desktop, tablet, mobile)? Which size do the users actually use? A size that's needed but not drawn is a ⚪ item.
 - Do a screen's sizes show the same content and actions, or is something missing or moved on one?
-- Long content: long names, clinic names, email addresses, many items in a list or table. Will it wrap, cut off with "…", or push the layout? Which does the designer want?
+- Long content: long names, practice or site names, email addresses, many items in a list or table. Will it wrap, cut off with "…", or push the layout? Which does the designer want?
 - Hover-only states or tooltips: what happens on a touch screen, where there's no hover?
 - Wide content (tables, side-by-side cards, long button rows): how does it fit on a narrow screen?
 - Is anything fixed in place (header, footer, buttons) that would cover content on a small screen?

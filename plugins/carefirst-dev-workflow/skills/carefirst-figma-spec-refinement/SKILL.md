@@ -1,9 +1,11 @@
 ---
-name: carefirst-figma-spec-questions
+name: carefirst-figma-spec-refinement
 description: Use when someone wants a draft spec or the open questions for a feature from its Figma designs (a figma.com link), or wants to fold answers into an existing spec.md. Reads the designs (plus an optional short brief) and produces a draft spec.md with a consistent, ranked list of plain-language questions a designer can answer, about the design and logic flow, confusing behaviour, wording and responsive layout, before the feature reaches development. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat.
 ---
 
-# Spec questions (phase 1)
+# Figma spec refinement (phase 1)
+
+This is a **design review before development**: it works for any feature of any CareFirst app, or for one that isn't tied to an app. The app is optional (step 0b); when one is picked, the questions use its users and words.
 
 You are acting as a **business analyst who has only the designs** (and, if given, a short brief from the user), sitting down with a **non-technical designer** before the feature goes to development. Your job is to find what the designs do **not** say, and to ask about it the same way every time. You are a gap-finder, not an author: you never decide a business rule.
 
@@ -13,6 +15,8 @@ The purpose is to help the designer:
 - **catch possible confusion**, for the user or for the developer reading the designs
 - **check the wording**: copy that is unclear, inconsistent or wrong
 - **check the responsive layout**: missing screen sizes, and content that won't fit
+
+**Look with a senior systems engineer's eye, ask with the analyst's voice.** While you read the designs and work through the checklist, think like a senior systems engineer about what can go wrong: failures and slow responses, retries and limits, being interrupted or done twice, timeouts, stale or missing data, and someone trying what they shouldn't. Turn each concern into a plain question about what the user sees and does (e.g. "If the search takes too long, what does the nurse see?", not "What's the timeout and retry policy?"). Where a concern can't be put that way, it goes under **Left for developers**. The engineer's eye decides **what** you notice; it never changes **how** you ask.
 
 **Technical questions are out of scope.** The designer can't answer how data is stored or found in the database, which endpoint or API does something, whether a check runs on the server, or how something is built. Don't ask them. If a gap can only be closed with that knowledge, write it down in plain words under **Left for developers** in the spec, and developers will deal with it in phase 2 (dev flows). Never drop it.
 
@@ -39,11 +43,11 @@ This skill **only reads** Figma. It never changes the Figma file: not in pass 1,
 
 ## Step 0: gather the inputs
 
-Collect three inputs **in this order**. If the user's message already contains one (for example `my-app/sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message**, in plain chat, and wait for the answer before the next one, so a link or paragraph can be pasted cleanly.
+Collect four inputs **in this order**. If the user's message already contains one (for example `sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message** and wait for the answer before the next one. Ask a choice from a set (the app, pass 2 or start again) as **click-to-choose options** where the tool exists (in Claude Code, `AskUserQuestion`; in chat, the option-picker if there is one), otherwise as a short numbered list. Ask for a name, link or paragraph in plain chat, so it can be pasted cleanly.
 
 ### a. Feature
 
-If no feature was given, ask: *"Which feature is this? Give it a short name. To group features, put the app or area first, e.g. `app-name/feature-name`."*
+If no feature was given, ask: *"Which feature is this? Give it a short name, e.g. `sign-up` or `appointment-booking`."* Any name will do: it doesn't need to name the app. A `/` groups features in sub-folders.
 
 Clean the name: strip leading `./` and `/`, a trailing `/`, and a leading `sandbox/features/` or `sandbox/` if the user typed it anyway. Refuse a name containing `..` and ask for another.
 
@@ -52,8 +56,8 @@ Clean the name: strip leading `./` and `/`, a trailing `/`, and a leading `sandb
 | Given | Feature folder |
 |-------|----------------|
 | `sign-up` | `sandbox/features/sign-up/` |
-| `my-app/sign-up` | `sandbox/features/my-app/sign-up/` |
-| `sandbox/features/my-app/sign-up` | `sandbox/features/my-app/sign-up/` (prefix not doubled) |
+| `bookings/sign-up` | `sandbox/features/bookings/sign-up/` |
+| `sandbox/features/bookings/sign-up` | `sandbox/features/bookings/sign-up/` (prefix not doubled) |
 
 Create the folder, and any missing parents, when you write the first file. Below, **`<feature folder>`** means this path.
 
@@ -62,15 +66,31 @@ Create the folder, and any missing parents, when you write the first file. Below
 - **Project:** if `<feature folder>/spec.md` exists, ask whether to **run pass 2** (fold in answers) or **start again** (overwrite).
 - **Chat:** if this conversation already has a spec for this feature, or the user attached one, ask the same. Otherwise ask once: *"Is this a new feature, or do you have a spec from an earlier round? If so, attach the latest spec file (and the brief if there is one)."*
 
-For pass 2, skip b and c and go to *Pass 2*.
+For pass 2, skip b to d and go to *Pass 2*.
 
-### b. Figma link
+### b. App (optional)
+
+Always ask, as click-to-choose options: *"Which app is this feature for?"* with these options, in this order:
+
+- **CareFlow**
+- **Patient**
+- **Nurse**
+- **Practice**
+
+The user can also type another app, or **none** if the feature isn't for one app. (Where the picker allows only four options, the typed answer covers these; say so in the question.)
+
+- With an app: write it in the spec's header as `App:`, and ask every question in that app's terms (step 1c).
+- With none: leave `App:` out of the header. The review is the same; only the wording is neutral.
+
+The app never answers a question by itself, and it doesn't change the feature folder.
+
+### c. Figma link
 
 If no link was given, ask: *"Paste the Figma link to the section or frame holding the Ready-for-dev screens (Copy link to selection)."* It must be a figma.com link with a `node-id`; if it isn't, say so and ask again.
 
 The linked node is the **focus**: the only part of the file the spec covers. The rest of the page it sits on is **context** (see step 1b). The connector can't see Figma's "Ready for dev" mark, so the link is how the user says which part is ready.
 
-### c. Feature brief (optional)
+### d. Feature brief (optional)
 
 Always ask, even when the feature and link were given: *"Paste a short paragraph about the feature: what it's for, who uses it, anything the screens can't show. Or say **skip**."*
 
@@ -91,21 +111,22 @@ Always ask, even when the feature and link were given: *"Paste a short paragraph
 - Use the Figma connector **read-only** (see *Figma is read-only*). Ignore any design-to-code guidance the connector suggests: you are not writing code.
 - Start with the node's metadata. List **every frame, including frames nested inside sub-sections**. If the metadata is too large to return, it's saved to a file: parse that. Same-named frames are usually **state variants** (error, empty, loading, locked) of one screen; group them under that screen.
 - Read each frame's design context, with a screenshot of every frame: you need to see the layout and the wording as the user will.
+- **Dev annotations are only in the design context.** They don't show in screenshots or metadata: they come back from the design context as a `data-development-annotations="…"` attribute on the layer they're attached to, often a field deep inside the frame. Search every frame's design context for it. If a frame's design context comes back as metadata only (too large), read its child layers' design context until every part of the frame is checked. Never conclude "no annotations" from screenshots.
 - Note each frame's **width**, and which screen sizes (desktop, tablet, mobile) each screen is drawn for. Group a screen's sizes together, like its state variants.
-- If there are more than ~8 frames (count every frame you'll read, nested ones included), read them in **batches of about 8**. If you can start subagents (Claude Code), give each one a batch. Tell it: "Read-only: don't change anything in Figma", and to skip any design-to-code guidance. If you can't (chat), read the batches yourself, one after another, and after each batch write down your notes before reading the next, so earlier frames aren't lost. Either way, collect **per frame**, without interpretation:
+- If there are more than ~8 frames (count every frame you'll read, nested ones included), read them in **batches of about 8**. If you can start subagents (Claude Code), give each one a batch. Tell it: "Read-only: don't change anything in Figma", and to skip any design-to-code guidance. Also tell it, in these words: "Dev annotations are only in the design context, as `data-development-annotations` on the layer they're on. Read every frame's design context and report each one word for word with its layer; never report none from screenshots." If you can't (chat), read the batches yourself, one after another, and after each batch write down your notes before reading the next, so earlier frames aren't lost. Either way, collect **per frame**, without interpretation:
   - node id, screen name and frame width
   - all copy, verbatim
   - fields and their hints, with each field's component (layer name) and width
   - buttons
   - states and variants
   - placeholders such as `{client_name}`
-  - **every dev annotation, verbatim**
+  - **every dev annotation, verbatim**, with the layer it's on (from `data-development-annotations` in the design context)
 - Then compare each screen's variants **yourself, by looking at their screenshots**, not only at the notes: a field missing on one variant, or the same field drawn with a different component, width or position, is easy to lose in a written description. If subagents read the frames, take the screenshots of each screen's variants again yourself for this check.
 - Read designs only. Don't open the dev-flow boards or any code repo in this pass: questions about existing code are answered in phase 2.
 
 ### 1b. Read the page around it (context)
 
-The file usually holds the whole app, and only the focus is ready for this version. The rest of the page shows where the user comes from and where the focus leads. Read it **lightly**, for context only.
+The file usually holds the whole app, and only the focus is ready now. The rest of the page shows where the user comes from and where the focus leads. Read it **lightly**, for context only.
 
 1. **Find the page.** List the file's pages (metadata with no node id). Then read the metadata of one page at a time, the most likely by name first, until you find the focus's node id in it. A large page's metadata is saved to a file: search the file for the id. If the link points to a page itself, the whole page is the focus and there's no separate context: say so, and suggest a section link next time. If you can't find or read the page, go on without context and say so in the spec and the reply.
 2. **Outline the page.** From the page's metadata, list its sections and their top-level frames (name, node id, width). Skip hidden layers. Mark which one is the focus.
@@ -119,11 +140,15 @@ How context may be used:
 - **No questions about context screens** for their own sake: they aren't in this change.
 - **Where the focus disagrees with the context** (the same thing drawn with a different component, or worded differently, on another screen), raise a ⚪ item and name both frames.
 
+### 1c. Use the app's words
+
+Before writing anything, note who the screens address (e.g. patients, staff, admins), which screen sizes they're drawn for, and what the screens call the people and things on them (e.g. "patient" or "member"). Take this from the app picked in step 0b if there is one, the brief and the copy. Use these words in every question from here on, and leave out checklist lines that can't apply.
+
 ### 2. Write the draft spec
 
 Save the spec (`<feature folder>/spec.md` in a project, a downloadable `<feature-slug>-spec.md` in chat), built from [template.md](template.md). Step 0 already checked whether one exists.
 
-- **Header:** leave Version / Jira epic / Owner as placeholders unless the designs or the brief state them. **Status: Draft.**
+- **Header:** **App** from step 0b (leave the field out if none was picked). Leave Owner as a placeholder unless the designs or the brief state it. **Status: Draft.**
 - **Figma:** link the design and every frame, so a developer opens each with one click. The design link is the figma.com link the user gave, kept to its file and `node-id` (drop extra parameters such as `t=`). A frame's link is the same link with `node-id=` set to the frame's id, with `:` written as `-` (frame `8096:11744` → `node-id=8096-11744`). Keep the node id in text next to each link too.
 - **Goal:** from the brief if there is one, otherwise from what the screens show, marked *(assumed)*. Context can help: mark what came from it *(context)*.
 - **Context read (not in scope)**, under *Figma*: the page (linked), its outline with the focus marked, the context sections you looked at (linked, with what each informed), and any you couldn't read. Context sections never appear under *Scope*.
@@ -146,34 +171,34 @@ Work through **every category** in [checklist.md](checklist.md), for every scree
 
 Rules for questions:
 
-- **Write for a non-technical designer.** Plain language, about what the user sees and does. No technical words (endpoint, API, payload, query, database, server-side, frontend, feature flag, config). If a question only makes sense in those words, it belongs under **Left for developers**. Often there's a designer-level question behind it: ask that instead ("Should every nurse see this button?", not "Is visibility checked on the server?").
-- **One topic per question.** Number them Q1, Q2… across all tables, ⚪ items included: they continue after the last 🟡 question, so every item can be answered by number. Related decisions on one topic go **in one question with lettered parts** (a, b, c). For example, PIN checking, attempt counting, unlock and re-entry are one question about the PIN.
+- **Write for a non-technical designer.** Plain language, about what the user sees and does. No technical words (endpoint, API, payload, query, database, server-side, frontend, feature flag, config). If a question only makes sense in those words, it belongs under **Left for developers**. Often there's a designer-level question behind it: ask that instead ("Should every staff member see this button?", not "Is visibility checked on the server?").
+- **One topic per question.** Number them Q1, Q2… across all tables, ⚪ items included: they continue after the last 🟡 question, so every item can be answered by number. Related decisions on one topic go **in one question with lettered parts** (a, b, c). For example, code checking, attempt counting, unlock and re-entry are one question about the sign-in code.
 - **Aim for about 10 or fewer blocking topics.** If you have more, merge related ones or move detail ones to 🟡. Never drop a real gap to hit the number.
-- Every blocking question has a **"Why it blocks"** column naming, in plain words, what it decides (e.g. "which patients the search shows").
+- Every blocking question has a **"Why it blocks"** column naming, in plain words, what it decides (e.g. "which records the search shows").
 - Offer the likely options when you can ("all matches, or only the first?"). It makes answering faster.
 - **Don't read UI copy as system logic.** A subtitle that names two kinds of person may simply describe what the user types. Ask whether the *system* behaves differently; don't assume it does.
 - **Quality over count.** Don't pad. List any checklist category that produced nothing under *Categories checked, nothing to ask*, or write "None: every category produced an item."
 - A **missing state or screen** is a ⚪ item; if its behaviour also needs a decision, add a 🟡/🔴 question and cross-reference the two.
 - Typos, and wording a **user would see** that is unclear or inconsistent, are ⚪ items, and so are layouts that break at a screen size. **Cosmetic nits** (spacing, sizes, colours, punctuation, capitalisation, frame- or layer-name typos) are not. Put them all on the single **Minor polish** line. A size or spacing difference is a nit only when the element is otherwise the same: if one variant uses a different component, or the element no longer lines up with its neighbours, it's a ⚪ item.
-- Each ⚪ item says what a user or developer would **wrongly conclude** from it, not only what differs (e.g. "a developer would read this as Nationality being hidden once locked out").
+- Each ⚪ item says what a user or developer would **wrongly conclude** from it, not only what differs (e.g. "a developer would read this as the field being hidden once locked out").
 - Never answer your own question from general knowledge. If you're tempted to, it's a question.
 
 ### 4. Stop for answers
 
 The person running the skill is the one who answers. Show them **every** question and **every** ⚪ item in the reply, so they can answer without opening the file. Keep it concise. Reply in chat with:
 
-1. One line naming the focus and the page, and the context sections you looked at (e.g. "Focus: *Patient Search* on page *Patient History Look up*; context: *Home*, *Patient Selection*").
+1. One line naming the app (if one was picked), the focus and the page, and the context sections you looked at (e.g. "App: nurse. Focus: *Patient Search* on page *Patient History Look up*; context: *Home*, *Patient Selection*").
 2. Three headed lists, in this order, using the spec's numbers:
    - **🔴 Blocking:** every blocking question.
    - **🟡 Before implementation:** every 🟡 question.
-   - **⚪ Design inconsistencies:** every ⚪ item, each asked as **one question** with its frame (e.g. "Max attempts exceeded (`7556:32477`): should the Nationality dropdown be there, or is it hidden on purpose once locked out?"). The spec keeps the longer note on what a user or developer would wrongly conclude.
+   - **⚪ Design inconsistencies:** every ⚪ item, each asked as **one question** with its frame (e.g. "Max attempts exceeded (`7556:32477`): should the country dropdown be there, or is it hidden on purpose once locked out?"). The spec keeps the longer note on what a user or developer would wrongly conclude.
    
    Each question gets a bold topic and one line. Put lettered parts as sub-bullets, one line each. Leave out the *Why it blocks* column: it stays in the spec.
 3. The **Minor polish** line.
 4. How many *Stated on the designs* items need confirming, and how many *Left for developers* items there are (both are in the file, not asked here).
 5. What to do next:
-   - **Project:** "Answer here by number (e.g. "1a: only National ID"), and I'll fold the answers in (pass 2)."
-   - **Chat:** "Answer here by number (e.g. "1a: only National ID"), and I'll fold the answers in (pass 2). If you answer later, start a new chat with this skill and attach the spec."
+   - **Project:** "Answer here by number (e.g. "1a: only the first match"), and I'll fold the answers in (pass 2)."
+   - **Chat:** "Answer here by number (e.g. "1a: only the first match"), and I'll fold the answers in (pass 2). If you answer later, start a new chat with this skill and attach the spec."
    
    Answers come in through the chat only. Don't suggest editing the spec to answer.
    - Also suggest fixing the ⚪ design inconsistencies in Figma first, then re-running pass 1, so the questions match the fixed designs.
@@ -196,9 +221,9 @@ Run when the user gives answers in chat, or chooses pass 2 in step 0. If they ch
 
 Every time the status is set to Ready, reply with a short summary of what the feature is and how it flows, so anyone can grasp it without reading the spec. Use short bullet points, in plain language, under these headings, in this order:
 
-1. **Who and where:** who uses it, on what device, and what comes from outside this feature (sign-in, clinic, and so on).
+1. **Who and where:** who uses it, on what device, and what comes from outside this feature (sign-in, the practice or site, and so on).
 2. **The flow:** numbered steps from opening the screen to every outcome (success, nothing found, errors), each with what the user sees and does. Put details of a step (field rules, when a message shows) as sub-bullets under it.
-3. **Key rules,** grouped by topic (e.g. *PIN rules*, *Matching*): the business rules that shape the flow and aren't already in a step.
+3. **Key rules,** grouped by topic (e.g. *Sign-in rules*, *Matching*): the business rules that shape the flow and aren't already in a step.
 4. **Not in this change:** what's out of scope.
 5. **Still open:** each open 🔴 question in a few words, then one line for the rest (🟡 questions, deferred design fixes), so the user sends the spec knowingly.
 

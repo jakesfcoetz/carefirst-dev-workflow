@@ -1,6 +1,6 @@
 {
   "name": "carefirst-dev-workflow",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "icon": "./logo.png",
   "description": "CareFirst AI-assisted development workflow skills. Each skill drafts; an engineer signs off.",
   "author": { "name": "CareFirst development" }
