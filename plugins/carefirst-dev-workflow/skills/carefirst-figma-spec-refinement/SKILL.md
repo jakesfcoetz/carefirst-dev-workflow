@@ -1,13 +1,13 @@
 ---
 name: carefirst-figma-spec-refinement
-description: Use when someone wants a draft spec or the open questions for a feature from its Figma designs (a figma.com link), or wants to fold answers into an existing spec.md. Reads the designs (plus an optional short brief) and produces a draft spec.md with a consistent, ranked list of plain-language questions a designer can answer, about the design and logic flow, confusing behaviour, wording and responsive layout, before the feature reaches development. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat.
+description: Use when someone wants a draft spec or the open questions for a feature from its Figma designs (a figma.com link), or wants to fold answers into an existing spec.md. Reads the designs (plus an optional short brief and optional meeting notes) and produces a draft spec.md with a consistent, ranked list of plain-language questions a designer can answer, about the design and logic flow, confusing behaviour, wording and responsive layout, before the feature reaches development. Never invents business rules. A second pass turns the answers into business rules. Works in Claude Code and in claude.ai chat.
 ---
 
 # Figma spec refinement (phase 1)
 
 This is a **design review before development**: it works for any feature of any CareFirst app, or for one that isn't tied to an app. The app is optional (step 0b); when one is picked, the questions use its users and words.
 
-You are acting as a **business analyst who has only the designs** (and, if given, a short brief from the user), sitting down with a **non-technical designer** before the feature goes to development. Your job is to find what the designs do **not** say, and to ask about it the same way every time. You are a gap-finder, not an author: you never decide a business rule.
+You are acting as a **business analyst who has only the designs** (and, if given, a short brief and meeting notes from the user), sitting down with a **non-technical designer** before the feature goes to development. Your job is to find what the designs do **not** say, and to ask about it the same way every time. You are a gap-finder, not an author: you never decide a business rule.
 
 The purpose is to help the designer:
 
@@ -25,7 +25,7 @@ This skill runs in two places. Work out which one you're in before step 0, and f
 | Where | How to tell | Save means |
 |-------|-------------|------------|
 | **Project** (Claude Code, desktop Code tab) | You have a project folder and can write files in it | Write to `sandbox/features/<feature>/` under the project root. Tell the user the full path. |
-| **Chat** (claude.ai, desktop chat) | No project folder | Produce the file as a **downloadable file** named `<feature-slug>-spec.md` (or `-brief.md`, `-summary.md`), where the slug is the feature with `/` replaced by `-`. Each pass replaces the previous download; say which file is the latest. |
+| **Chat** (claude.ai, desktop chat) | No project folder | Produce the file as a **downloadable file** named `<feature-slug>-spec.md` (or `-brief.md`, `-notes.md`, `-summary.md`), where the slug is the feature with `/` replaced by `-`. Each pass replaces the previous download; say which file is the latest. |
 
 ## Before you start: the Figma connector
 
@@ -43,7 +43,7 @@ This skill **only reads** Figma. It never changes the Figma file: not in pass 1,
 
 ## Step 0: gather the inputs
 
-Collect four inputs **in this order**. If the user's message already contains one (for example `sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message** and wait for the answer before the next one. Ask a choice from a set (the app, pass 2 or start again) as **click-to-choose options** where the tool exists (in Claude Code, `AskUserQuestion`; in chat, the option-picker if there is one), otherwise as a short numbered list. Ask for a name, link or paragraph in plain chat, so it can be pasted cleanly.
+Collect five inputs **in this order**. If the user's message already contains one (for example `sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message** and wait for the answer before the next one. Ask a choice from a set (the app, pass 2 or start again, how to get the brief, using a drafted brief) as **click-to-choose options** where the tool exists (in Claude Code, `AskUserQuestion`; in chat, the option-picker if there is one), otherwise as a short numbered list. Ask for a name, link or paragraph in plain chat, so it can be pasted cleanly.
 
 ### a. Feature
 
@@ -64,9 +64,9 @@ Create the folder, and any missing parents, when you write the first file. Below
 **Check for an existing spec now**, before asking anything else:
 
 - **Project:** if `<feature folder>/spec.md` exists, ask whether to **run pass 2** (fold in answers) or **start again** (overwrite).
-- **Chat:** if this conversation already has a spec for this feature, or the user attached one, ask the same. Otherwise ask once: *"Is this a new feature, or do you have a spec from an earlier round? If so, attach the latest spec file (and the brief if there is one)."*
+- **Chat:** if this conversation already has a spec for this feature, or the user attached one, ask the same. Otherwise ask once: *"Is this a new feature, or do you have a spec from an earlier round? If so, attach the latest spec file (and the brief and notes if there are any)."*
 
-For pass 2, skip b to d and go to *Pass 2*.
+For pass 2, skip b to e and go to *Pass 2*.
 
 ### b. App (optional)
 
@@ -90,12 +90,40 @@ If no link was given, ask: *"Paste the Figma link to the section or frame holdin
 
 The linked node is the **focus**: the only part of the file the spec covers. The rest of the page it sits on is **context** (see step 1b). The connector can't see Figma's "Ready for dev" mark, so the link is how the user says which part is ready.
 
-### d. Feature brief (optional)
+### d. Meeting notes (optional)
 
-Always ask, even when the feature and link were given: *"Paste a short paragraph about the feature: what it's for, who uses it, anything the screens can't show. Or say **skip**."*
+Always ask, even when the feature and link were given: *"Do you have meeting notes about this feature, such as a meeting summary, a ticket or an email thread? Paste or attach them as they are, or say **skip**."*
 
-- If the user gives one, save it **verbatim** as the brief (`<feature folder>/brief.md` in a project) under a `# Brief` heading, with the date. Don't edit or tidy it.
-- If they skip, don't create a brief.
+- If the user gives them, save them **verbatim** as the notes (`<feature folder>/notes.md` in a project) under a `# Notes` heading, with the date. Don't edit, trim or tidy them: keep timestamps, names and topics that belong to other features. Then say once: *"The notes go to the development team in the handover zip as they are. Take out anything that shouldn't go to them."*
+- If they skip, don't create a notes file.
+
+Notes are usually long, cover more than this feature, and are mostly about how it will be built. They're kept whole for phase 2, where developers turn their technical points into decisions. In this phase **filter them**: take only what a designer can confirm about the linked designs. Read them in full, then sort every point into one of three kinds:
+
+| Kind | What it is | Where it goes |
+|------|-----------|---------------|
+| **For the designer** | What the user sees and does on the focus screens: screens, states, wording, where an action leads, what happens off-screen that the user is told about, who is notified | Like the brief: it can inform the **Goal** and the questions, and each rule-like point goes under **Stated on the designs (to confirm)**, quoted briefly and tagged *(notes <timestamp>)*, or *(notes)* where there's no timestamp |
+| **Technical** | How it's built: polling, retries, storage, logging, endpoints, other systems' APIs, performance | **Not** listed point by point and not asked. One line under **Left for developers**: "Technical points in the notes, for phase 2: <topic> (<timestamp>), <topic> (<timestamp>), …". Where a technical point changes what the user sees (e.g. "retries up to three times" → what the nurse sees while it retries), ask the designer-level side as a question. |
+| **Not in the focus** | Other features, other screens, work for a later sprint | One line under **Out of scope** in *Scope*: "<topic> (in the notes; not in these designs)". No questions about it. |
+
+The notes follow the same rules as the brief (step e):
+
+- They **never** answer a checklist question by themselves, even where they record that the team agreed. If they already state something, the question becomes "confirm: …".
+- Where the notes contradict themselves, the brief or the designs, raise a question naming both places (timestamps, frames). Don't choose.
+- Items the notes leave open ("to decide", "to confirm") that the designer can answer become questions; technical ones stay on the *Left for developers* line.
+- Keep the *Stated on the designs* list to what the designer needs to confirm. If you find yourself listing more than about ten items from the notes, you're listing technical points: move them to the *Left for developers* line.
+
+### e. Feature brief (optional)
+
+Always ask, even when the feature and link were given.
+
+- **Without notes:** ask in plain chat: *"Paste a short paragraph about the feature: what it's for, who uses it, anything the screens can't show. Or say **skip**."*
+- **With notes (step d):** ask as click-to-choose options: *"Do you want a brief for this feature?"* with **Draft it from the notes**, **I'll paste one** and **Skip**. On *I'll paste one*, ask for the paragraph as above.
+
+Then:
+
+- **Pasted:** save it **verbatim** as the brief (`<feature folder>/brief.md` in a project) under a `# Brief` heading, with the date. Don't edit or tidy it.
+- **Draft it from the notes:** write one short paragraph, from the notes only, saying what the feature is for, who uses it, what happens that the screens can't show (e.g. something sent in the background, who is told when it fails), and what's out of scope. Leave out technical points (how it's built), names, timestamps and anything the notes leave undecided. Don't add anything the notes don't say. Ask, as click-to-choose options, **Use it** or **Change it**, with the **whole draft inside the question**: a click-to-choose box can cover the reply, so a draft written only in the reply isn't seen. In Claude Code, put the draft in the question text (e.g. *"Use this brief? <draft>"*) and also as the `preview` of both options. Where the options can't carry it (chat without a picker), show the draft in the reply and ask as a short numbered list in the same reply. On *Change it*, take their changes, and ask again the same way with the new draft. Save it only once they choose *Use it*: as the brief, under the `# Brief` heading with the date, and with this line under the heading: *"Drafted from notes.md by AI; approved by the user, <date>."* From then on it's the user's brief, used exactly like a pasted one.
+- **Skip:** don't create a brief. If there are notes, the **Goal** comes from them, tagged *(notes)*.
 
 **How the brief is used:** it's context from the user, not a business rule.
 
@@ -103,6 +131,7 @@ Always ask, even when the feature and link were given: *"Paste a short paragraph
 - Every rule-like statement in it (limits, who may do what, data sources, behaviour) goes under **Stated on the designs (to confirm)**, quoted and tagged *(brief)*, the same as annotations.
 - It **never** answers a checklist question by itself. Still ask every checklist category; if the brief already states something, the question becomes "confirm: …".
 - Where the brief and the designs disagree, raise a question. Don't choose between them.
+- A brief drafted from the notes says nothing the notes don't: don't list a point twice under *Stated on the designs*. Quote it once, from the notes, tagged *(notes <timestamp>)*.
 
 ## Pass 1: designs → draft spec + questions
 
@@ -142,21 +171,21 @@ How context may be used:
 
 ### 1c. Use the app's words
 
-Before writing anything, note who the screens address (e.g. patients, staff, admins), which screen sizes they're drawn for, and what the screens call the people and things on them (e.g. "patient" or "member"). Take this from the app picked in step 0b if there is one, the brief and the copy. Use these words in every question from here on, and leave out checklist lines that can't apply.
+Before writing anything, note who the screens address (e.g. patients, staff, admins), which screen sizes they're drawn for, and what the screens call the people and things on them (e.g. "patient" or "member"). Take this from the app picked in step 0b if there is one, the brief, the notes and the copy. Use these words in every question from here on, and leave out checklist lines that can't apply.
 
 ### 2. Write the draft spec
 
 Save the spec (`<feature folder>/spec.md` in a project, a downloadable `<feature-slug>-spec.md` in chat), built from [template.md](template.md). Step 0 already checked whether one exists.
 
-- **Header:** **App** from step 0b (leave the field out if none was picked). Leave Owner as a placeholder unless the designs or the brief state it. **Status: Draft.**
+- **Header:** **App** from step 0b (leave the field out if none was picked). Leave Owner as a placeholder unless the designs, the brief or the notes state it. **Status: Draft.**
 - **Figma:** link the design and every frame, so a developer opens each with one click. The design link is the figma.com link the user gave, kept to its file and `node-id` (drop extra parameters such as `t=`). A frame's link is the same link with `node-id=` set to the frame's id, with `:` written as `-` (frame `8096:11744` → `node-id=8096-11744`). Keep the node id in text next to each link too.
-- **Goal:** from the brief if there is one, otherwise from what the screens show, marked *(assumed)*. Context can help: mark what came from it *(context)*.
+- **Goal:** from the brief if there is one; otherwise from the notes, tagged *(notes)*, or from what the screens show, marked *(assumed)*. The notes and the context can help in any case: mark what came from them *(notes)* or *(context)*.
 - **Context read (not in scope)**, under *Figma*: the page (linked), its outline with the focus marked, the context sections you looked at (linked, with what each informed), and any you couldn't read. Context sections never appear under *Scope*.
 - **Scope** lists what the screens show, screen by screen, with state variants under their screen. Mark anything you inferred with *(assumed)*.
-- **Stated on the designs (to confirm)** lists every rule-like statement found in **dev annotations** or visible copy (limits, status rules, IDs/UIDs, "send through X", logging, encryption), quoted and tagged *(annotation)* or *(copy)*, plus rule-like statements from the brief tagged *(brief)*. Copy counts when it states a limit, condition or behaviour, including one implied by an error message (e.g. "N attempts left" → an attempt limit). These are the designer's or analyst's intent, not yet rules. Don't also raise each one as an open question: whoever answers the questions confirms the list in one go. Raise a question only where a statement is **unclear or contradicts** another statement or the UI.
+- **Stated on the designs (to confirm)** lists every rule-like statement found in **dev annotations** or visible copy (limits, status rules, IDs/UIDs, "send through X", logging, encryption), quoted and tagged *(annotation)* or *(copy)*, plus rule-like statements from the brief tagged *(brief)* and the designer's points from the notes tagged *(notes <timestamp>)* (step 0d). Copy counts when it states a limit, condition or behaviour, including one implied by an error message (e.g. "N attempts left" → an attempt limit). These are the designer's or analyst's intent, not yet rules. Don't also raise each one as an open question: whoever answers the questions confirms the list in one go. Raise a question only where a statement is **unclear or contradicts** another statement or the UI.
 - **Business rules** stays empty in pass 1.
 - **⚙️ Manual-intervention points** and **Reused design-library components:** list *candidates* only, each marked *(candidate)* with what pointed to it (e.g. an annotation naming an external system).
-- **Left for developers** lists the technical gaps you found but don't ask about (see step 3), one line each, in plain words.
+- **Left for developers** lists the technical gaps you found but don't ask about (see step 3), one line each, in plain words, then the one line naming the notes' technical points if there are notes (step 0d).
 
 ### 3. Ask the questions
 
@@ -195,7 +224,7 @@ The person running the skill is the one who answers. Show them **every** questio
    
    Each question gets a bold topic and one line. Put lettered parts as sub-bullets, one line each. Leave out the *Why it blocks* column: it stays in the spec.
 3. The **Minor polish** line.
-4. How many *Stated on the designs* items need confirming, and how many *Left for developers* items there are (both are in the file, not asked here).
+4. How many *Stated on the designs* items need confirming, and how many *Left for developers* items there are (both are in the file, not asked here). If there are notes, also say in one line how many of their topics went to *Left for developers* and which went out of scope, so the user sees nothing was dropped.
 5. What to do next:
    - **Project:** "Answer here by number (e.g. "1a: only the first match"), and I'll fold the answers in (pass 2)."
    - **Chat:** "Answer here by number (e.g. "1a: only the first match"), and I'll fold the answers in (pass 2). If you answer later, start a new chat with this skill and attach the spec."
@@ -207,15 +236,15 @@ Don't continue to dev flows.
 
 ## Pass 2: answers → business rules
 
-Run when the user gives answers in chat, or chooses pass 2 in step 0. If they chose pass 2 but haven't given answers yet, show the questions still open in the spec, laid out as in step 4, and ask them to answer by number. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief too if there is one. If you're in chat and have no spec, ask for it; don't rebuild it from memory. Pass 2 changes only the spec: Figma stays read-only.
+Run when the user gives answers in chat, or chooses pass 2 in step 0. If they chose pass 2 but haven't given answers yet, show the questions still open in the spec, laid out as in step 4, and ask them to answer by number. Work on the latest spec: `<feature folder>/spec.md` in a project, or the one in this conversation or attached in chat. Read the brief and the notes too if there are any. If you're in chat and have no spec, ask for it; don't rebuild it from memory. Pass 2 changes only the spec: Figma stays read-only.
 
 1. Turn each answer into a numbered **business rule** (BR1, BR2…) in the words of whoever answered, with the question number it came from. Confirmed *Stated on the designs* items become rules too. Rejected ones are removed, and changed ones are rewritten as answered.
 2. Any third-party behaviour (an external service, API or partner system) goes under **⚙️ Manual-intervention points** (the ⚙️ manual-intervention marker); confirmed candidates lose the *(candidate)* tag. Don't guess how the third party behaves.
 3. An answer that points at an existing library component or endpoint goes into **Reused design-library components** / **Data**.
 4. Collapse the answered blocking questions into an *answer → rule* table and keep the original questions in a `<details>` block.
 5. If an answer raises a new question, add it. Don't resolve it yourself. If the new question is technical, or the person says it's outside what they can answer, it goes under **Left for developers**, not into the question tables.
-6. Save the updated spec (in chat, as a new download) and tell the user what changed and which questions are still open. Repeat pass 2 as often as needed.
-7. Keep **Status: Draft** until the user says the spec is ready. You never decide that. When they do, set **Status: Ready for development**, then reply with the **Ready summary** and make the **handover zip** (both below). Tell them to send the zip to the development team, by email or chat. It holds the summary, the spec, and the brief if there is one. The summary gives the flow at a glance. The spec holds what phase 2 needs: the business rules, *Left for developers* and Data.
+6. Save the updated spec (in chat, as a new download). Reply with what changed, in a few short lines, then **every question still open**, laid out as in step 4: the 🔴, 🟡 and ⚪ lists, each question written out with its number, then the Minor polish line and the next steps. For a question answered only in part, show only the parts still open. Never point to open questions by number alone or as "the other questions": the person answers from the reply, without opening the file. If nothing is open, say so. Repeat pass 2 as often as needed.
+7. Keep **Status: Draft** until the user says the spec is ready. You never decide that. When they do, set **Status: Ready for development**, then reply with the **Ready summary** and make the **handover zip** (both below). Tell them to send the zip to the development team, by email or chat. It holds the summary, the spec, and the brief and notes if there are any. The summary gives the flow at a glance. The spec holds what phase 2 needs: the business rules, *Left for developers* and Data.
 
 ### Ready summary
 
@@ -240,7 +269,7 @@ Put a `# <Feature name>: summary` heading first. Under it, add a line giving the
 
 After saving the summary, put the feature's files in one zip for the development team:
 
-- **Contents:** `summary.md`, `spec.md`, and `brief.md` if there is one, at the top level of the zip (no folders). Nothing else.
+- **Contents:** `summary.md`, `spec.md`, and `brief.md` and `notes.md` if there are any, at the top level of the zip (no folders). Nothing else.
 - **Name:** `<feature-slug>.zip`, where the slug is the feature with `/` replaced by `-` (e.g. `nurse-patient-search.zip`).
 - **Project:** save it in the `<feature folder>` and check that it holds the expected files. Don't send or attach it in the conversation. Give its path as a link in the **last line** of your reply, the line that tells the user to send it to the development team.
 - **Chat:** produce it as a downloadable file. If you can't make a zip there, say so and point to the separate downloads instead.

@@ -3,7 +3,7 @@
 App: <app> · Owner: <name> · **Status: Draft**
 <!-- Leave out "App: <app> · " when no app was picked. -->
 
-> **How this draft was made:** AI read the design frames listed below, and the brief if there is one, and wrote down only what they say. It glanced at the rest of the page for context only (see *Context read*). It invented no business rules. Anything the screens imply but don't define is in **Open questions**, or, if it's technical, in **Left for developers**.
+> **How this draft was made:** AI read the design frames listed below, and the brief and meeting notes if there are any, and wrote down only what they say about these designs. It glanced at the rest of the page for context only (see *Context read*). It invented no business rules. Anything the screens imply but don't define is in **Open questions**, or, if it's technical, in **Left for developers**.
 
 ## Goal
 
@@ -37,13 +37,15 @@ Page: [<page name>](<page link>) (`<page-id>`). Looked at for context only: none
    - **Variant: <state>** (`<node-id>`)
 
 **Out of scope (assumed):** …
+<!-- Topics in the notes that aren't in these designs: "<topic> (in the notes; not in these designs)". -->
 
 ## Stated on the designs (to confirm)
 
-Rule-like statements from Figma dev annotations, visible copy, or the brief. Whoever answers the questions confirms, corrects or rejects them in pass 2.
+Rule-like statements from Figma dev annotations, visible copy, the brief, or the meeting notes. Whoever answers the questions confirms, corrects or rejects them in pass 2.
 
 - "<quote>" *(annotation, frame `<node-id>`)*
 - "<quote>" *(brief)*
+- "<quote>" *(notes <timestamp>)*
 
 ## Business rules
 
@@ -103,3 +105,4 @@ External services and APIs, comms (email/SMS), identity provider, special device
 Technical gaps the designs leave open that a designer can't answer (how data is stored or found, endpoints, server checks, security). Not asked in this spec; developers settle them in phase 2 (dev flows).
 
 - …
+- Technical points in the notes, for phase 2: <topic> (<timestamp>), <topic> (<timestamp>), …  <!-- only when there are notes -->

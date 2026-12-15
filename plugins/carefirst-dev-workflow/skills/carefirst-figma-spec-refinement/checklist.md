@@ -2,7 +2,7 @@
 
 Check **every screen** against **every category**. Group what you find by topic: one numbered question per topic, with lettered parts. The "Always ask" lines are asked on every feature, even if the designs seem to answer them: they caught real gaps before.
 
-Ask in plain language, as you would ask a designer, **in the app's own terms**: use the kinds of user, places and things this app has (from the app picked, the brief, the copy and the frame names), not the words of another app. The examples below come from different apps; they show the kind of question, not the words to use. A line that doesn't fit this app (e.g. no shared device, no messages sent) produces nothing; a category where nothing fits goes under *Categories checked, nothing to ask*.
+Ask in plain language, as you would ask a designer, **in the app's own terms**: use the kinds of user, places and things this app has (from the app picked, the brief, the notes, the copy and the frame names), not the words of another app. The examples below come from different apps; they show the kind of question, not the words to use. A line that doesn't fit this app (e.g. no shared device, no messages sent) produces nothing; a category where nothing fits goes under *Categories checked, nothing to ask*.
 
 Each category ends with what it **doesn't** ask: those technical points go under **Left for developers** in the spec, if the designs leave them open.
 
