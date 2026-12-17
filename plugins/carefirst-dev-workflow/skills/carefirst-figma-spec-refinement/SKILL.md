@@ -179,6 +179,7 @@ Save the spec (`<feature folder>/spec.md` in a project, a downloadable `<feature
 
 - **Header:** **App** from step 0b (leave the field out if none was picked). Leave Owner as a placeholder unless the designs, the brief or the notes state it. **Status: Draft.**
 - **Figma:** link the design and every frame, so a developer opens each with one click. The design link is the figma.com link the user gave, kept to its file and `node-id` (drop extra parameters such as `t=`). A frame's link is the same link with `node-id=` set to the frame's id, with `:` written as `-` (frame `8096:11744` → `node-id=8096-11744`). Keep the node id in text next to each link too.
+- **Every node id is a link, everywhere.** Wherever a frame, section or layer's node id appears, in the spec or in a reply (*Scope* variants, *Stated on the designs*, questions, ⚪ items, *Context read*), write it as a link to that node: [`8096:11744`](https://www.figma.com/design/<file-key>/<file-name>?node-id=8096-11744). A bare `8096:11744` means nothing to a reader; the link opens the frame. Several ids in a row are each linked. Write the id as the link's text exactly, so it can still be searched for.
 - **Goal:** from the brief if there is one; otherwise from the notes, tagged *(notes)*, or from what the screens show, marked *(assumed)*. The notes and the context can help in any case: mark what came from them *(notes)* or *(context)*.
 - **Context read (not in scope)**, under *Figma*: the page (linked), its outline with the focus marked, the context sections you looked at (linked, with what each informed), and any you couldn't read. Context sections never appear under *Scope*.
 - **Scope** lists what the screens show, screen by screen, with state variants under their screen. Mark anything you inferred with *(assumed)*.
@@ -220,7 +221,7 @@ The person running the skill is the one who answers. Show them **every** questio
 2. Three headed lists, in this order, using the spec's numbers:
    - **🔴 Blocking:** every blocking question.
    - **🟡 Before implementation:** every 🟡 question.
-   - **⚪ Design inconsistencies:** every ⚪ item, each asked as **one question** with its frame (e.g. "Max attempts exceeded (`7556:32477`): should the country dropdown be there, or is it hidden on purpose once locked out?"). The spec keeps the longer note on what a user or developer would wrongly conclude.
+   - **⚪ Design inconsistencies:** every ⚪ item, each asked as **one question** with its frame (e.g. "Max attempts exceeded ([`7556:32477`](<frame link>)): should the country dropdown be there, or is it hidden on purpose once locked out?"). The spec keeps the longer note on what a user or developer would wrongly conclude.
    
    Each question gets a bold topic and one line. Put lettered parts as sub-bullets, one line each. Leave out the *Why it blocks* column: it stays in the spec.
 3. The **Minor polish** line.

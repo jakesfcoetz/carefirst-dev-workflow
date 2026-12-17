@@ -11,11 +11,12 @@ One paragraph: what the user can do after this ships, and why. From the brief if
 
 ## Figma
 
-- Design (Ready for dev): [<file → page/section>](<figma link>) (`<node-id>`)
-  - [<Screen>](<frame link>) `<node-id>` · [<Screen>](<frame link>) `<node-id>` · …
+- Design (Ready for dev): [<file → page/section>](<figma link>) ([`<node-id>`](<figma link>))
+  - [<Screen>](<frame link>) [`<node-id>`](<frame link>) · [<Screen>](<frame link>) [`<node-id>`](<frame link>) · …
   <!-- List every frame link explicitly: the Figma connector can't search by "Ready for dev" status.
        <figma link> is the link the user gave, without extra parameters such as `t=`.
-       <frame link> is the same link with `node-id=` set to that frame's id, `:` written as `-`. -->
+       <frame link> is the same link with `node-id=` set to that frame's id, `:` written as `-`.
+       Every node id in this file is written as a link to its node: [`<node-id>`](<frame link>), never bare. -->
 - Dev-flow boards affected: <links>
 
 ### Context read (not in scope)
@@ -24,17 +25,17 @@ Page: [<page name>](<page link>) (`<page-id>`). Looked at for context only: none
 
 | Section | Role | What it informed |
 |---------|------|------------------|
-| [<Section>](<section link>) `<node-id>` | **focus** | This spec |
-| [<Section>](<section link>) `<node-id>` | context: where the user comes from | e.g. how the user reaches the first screen |
-| [<Section>](<section link>) `<node-id>` | context: where it leads | e.g. the screen after a success |
-| <Section> `<node-id>` | not looked at | |
+| [<Section>](<section link>) [`<node-id>`](<section link>) | **focus** | This spec |
+| [<Section>](<section link>) [`<node-id>`](<section link>) | context: where the user comes from | e.g. how the user reaches the first screen |
+| [<Section>](<section link>) [`<node-id>`](<section link>) | context: where it leads | e.g. the screen after a success |
+| <Section> [`<node-id>`](<section link>) | not looked at | |
 
 ## Scope
 
 **In scope (from the designs)**
 
 1. **<Screen>** (drawn for: <desktop 1440 / tablet / mobile 375>). What it shows and does. *(assumed)* where inferred.
-   - **Variant: <state>** (`<node-id>`)
+   - **Variant: <state>** ([`<node-id>`](<frame link>))
 
 **Out of scope (assumed):** …
 <!-- Topics in the notes that aren't in these designs: "<topic> (in the notes; not in these designs)". -->
@@ -43,7 +44,7 @@ Page: [<page name>](<page link>) (`<page-id>`). Looked at for context only: none
 
 Rule-like statements from Figma dev annotations, visible copy, the brief, or the meeting notes. Whoever answers the questions confirms, corrects or rejects them in pass 2.
 
-- "<quote>" *(annotation, frame `<node-id>`)*
+- "<quote>" *(annotation, frame [`<node-id>`](<frame link>))*
 - "<quote>" *(brief)*
 - "<quote>" *(notes <timestamp>)*
 
@@ -92,7 +93,7 @@ External services and APIs, comms (email/SMS), identity provider, special device
 
 <!-- Numbered on from the last 🟡 question, so each can be answered by number. -->
 
-- **Qn** · <frame> (`<node-id>`): what differs, and what a user or developer would wrongly conclude.
+- **Qn** · <frame> ([`<node-id>`](<frame link>)): what differs, and what a user or developer would wrongly conclude.
 
 **Minor polish:** …  <!-- cosmetic nits on one line: spacing, sizes, punctuation, frame-name typos -->
 
