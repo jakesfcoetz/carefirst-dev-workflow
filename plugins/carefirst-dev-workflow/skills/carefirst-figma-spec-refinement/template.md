@@ -16,12 +16,14 @@ One paragraph: what the user can do after this ships, and why. From the brief if
   <!-- List every frame link explicitly: the Figma connector can't search by "Ready for dev" status.
        <figma link> is the link the user gave, without extra parameters such as `t=`.
        <frame link> is the same link with `node-id=` set to that frame's id, `:` written as `-`.
-       Every node id in this file is written as a link to its node: [`<node-id>`](<frame link>), never bare. -->
+       Every node id in this file is written as a link to its node: [`<node-id>`](<frame link>), never bare.
+       With several foci (links), repeat the Design line and its frames once per focus, in the order given. -->
 - Dev-flow boards affected: <links>
 
 ### Context read (not in scope)
 
-Page: [<page name>](<page link>) (`<page-id>`). Looked at for context only: none of it is in this change.
+Page: [<page name>](<page link>) ([`<page-id>`](<page link>)). Looked at for context only: none of it is in this change.
+<!-- One Page line and table per page; foci on the same page share them. -->
 
 | Section | Role | What it informed |
 |---------|------|------------------|
@@ -33,6 +35,7 @@ Page: [<page name>](<page link>) (`<page-id>`). Looked at for context only: none
 ## Scope
 
 **In scope (from the designs)**
+<!-- With several foci, put a `**Focus: <section>**` line before each focus's screens; keep numbering the screens across them. -->
 
 1. **<Screen>** (drawn for: <desktop 1440 / tablet / mobile 375>). What it shows and does. *(assumed)* where inferred.
    - **Variant: <state>** ([`<node-id>`](<frame link>))

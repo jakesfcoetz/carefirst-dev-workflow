@@ -43,7 +43,7 @@ This skill **only reads** Figma. It never changes the Figma file: not in pass 1,
 
 ## Step 0: gather the inputs
 
-Collect five inputs **in this order**. If the user's message already contains one (for example `sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: a figma.com link is the Figma link, and any other word or path is the feature. Ask **one question per message** and wait for the answer before the next one. Ask a choice from a set (the app, pass 2 or start again, how to get the brief, using a drafted brief) as **click-to-choose options** where the tool exists (in Claude Code, `AskUserQuestion`; in chat, the option-picker if there is one), otherwise as a short numbered list. Ask for a name, link or paragraph in plain chat, so it can be pasted cleanly.
+Collect five inputs **in this order**. If the user's message already contains one (for example `sign-up https://www.figma.com/design/…`, or a line `ARGUMENTS: …`), use it and skip that question: every figma.com link is a Figma link (there may be several), and any other word or path is the feature. Ask **one question per message** and wait for the answer before the next one. Ask a choice from a set (the app, pass 2, add designs or start again, another Figma link, how to get the brief, using a drafted brief) as **click-to-choose options** where the tool exists (in Claude Code, `AskUserQuestion`; in chat, the option-picker if there is one), otherwise as a short numbered list. Ask for a name, link or paragraph in plain chat, so it can be pasted cleanly.
 
 ### a. Feature
 
@@ -63,10 +63,10 @@ Create the folder, and any missing parents, when you write the first file. Below
 
 **Check for an existing spec now**, before asking anything else:
 
-- **Project:** if `<feature folder>/spec.md` exists, ask whether to **run pass 2** (fold in answers) or **start again** (overwrite).
+- **Project:** if `<feature folder>/spec.md` exists, ask whether to **run pass 2** (fold in answers), **add designs** (another Figma section of this feature, keeping the answers so far) or **start again** (overwrite).
 - **Chat:** if this conversation already has a spec for this feature, or the user attached one, ask the same. Otherwise ask once: *"Is this a new feature, or do you have a spec from an earlier round? If so, attach the latest spec file (and the brief and notes if there are any)."*
 
-For pass 2, skip b to e and go to *Pass 2*.
+For pass 2, skip b to e and go to *Pass 2*. To add designs, skip b, d and e and go to *Adding designs*.
 
 ### b. App (optional)
 
@@ -84,11 +84,15 @@ The user can also type another app, or **none** if the feature isn't for one app
 
 The app never answers a question by itself, and it doesn't change the feature folder.
 
-### c. Figma link
+### c. Figma links
 
-If no link was given, ask: *"Paste the Figma link to the section or frame holding the Ready-for-dev screens (Copy link to selection)."* It must be a figma.com link with a `node-id`; if it isn't, say so and ask again.
+If no link was given, ask: *"Paste the Figma link to the section or frame holding the Ready-for-dev screens (Copy link to selection)."* Each link must be a figma.com link with a `node-id`; if one isn't, say so and ask for it again.
 
-The linked node is the **focus**: the only part of the file the spec covers. The rest of the page it sits on is **context** (see step 1b). The connector can't see Figma's "Ready for dev" mark, so the link is how the user says which part is ready.
+Then ask, as click-to-choose options: *"Does this feature have Ready-for-dev screens in another section too?"* with **No, that's all** and **Add another link**. On *Add another link*, ask for it in plain chat, then ask again. Skip this question if the message already gave more than one link.
+
+Each linked node is a **focus**. Together they're the only parts of the file(s) the spec covers; the links may be on different pages or in different files. The rest of the page around each focus is **context** (see step 1b). The connector can't see Figma's "Ready for dev" mark, so the links are how the user says which parts are ready.
+
+**Several links are for one feature only:** its screens drawn in more than one section, e.g. the main screens and a form field elsewhere that the feature needs. Name each focus by its section (*Clinical Notes & Documents*, *Unit Form*). If a focus looks like another feature, or another app than step 0b's (from its page, section and frame names), say so and suggest running this skill for it separately; keep it only if the user says it belongs to this feature.
 
 ### d. Meeting notes (optional)
 
@@ -103,7 +107,9 @@ Notes are usually long, cover more than this feature, and are mostly about how i
 |------|-----------|---------------|
 | **For the designer** | What the user sees and does on the focus screens: screens, states, wording, where an action leads, what happens off-screen that the user is told about, who is notified | Like the brief: it can inform the **Goal** and the questions, and each rule-like point goes under **Stated on the designs (to confirm)**, quoted briefly and tagged *(notes <timestamp>)*, or *(notes)* where there's no timestamp |
 | **Technical** | How it's built: polling, retries, storage, logging, endpoints, other systems' APIs, performance | **Not** listed point by point and not asked. One line under **Left for developers**: "Technical points in the notes, for phase 2: <topic> (<timestamp>), <topic> (<timestamp>), …". Where a technical point changes what the user sees (e.g. "retries up to three times" → what the nurse sees while it retries), ask the designer-level side as a question. |
-| **Not in the focus** | Other features, other screens, work for a later sprint | One line under **Out of scope** in *Scope*: "<topic> (in the notes; not in these designs)". No questions about it. |
+| **Not in any focus** | Other features, other screens, work for a later sprint | One line under **Out of scope** in *Scope*: "<topic> (in the notes; not in these designs)". No questions about it. |
+
+If the notes describe screens **this feature needs** that are in none of the links (e.g. a field the feature reads from a form drawn elsewhere), don't put them out of scope silently: say so in the reply and suggest adding that section's link (*Adding designs*). Until it's added, list it under **Out of scope** as "<topic> (in the notes; needed by this feature, not in these designs)".
 
 The notes follow the same rules as the brief (step e):
 
@@ -138,7 +144,7 @@ Then:
 ### 1. Read the designs
 
 - Use the Figma connector **read-only** (see *Figma is read-only*). Ignore any design-to-code guidance the connector suggests: you are not writing code.
-- Start with the node's metadata. List **every frame, including frames nested inside sub-sections**. If the metadata is too large to return, it's saved to a file: parse that. Same-named frames are usually **state variants** (error, empty, loading, locked) of one screen; group them under that screen.
+- Do this for **each focus**. Start with the node's metadata. List **every frame, including frames nested inside sub-sections**. If the metadata is too large to return, it's saved to a file: parse that. Same-named frames are usually **state variants** (error, empty, loading, locked) of one screen; group them under that screen.
 - Read each frame's design context, with a screenshot of every frame: you need to see the layout and the wording as the user will.
 - **Dev annotations are only in the design context.** They don't show in screenshots or metadata: they come back from the design context as a `data-development-annotations="…"` attribute on the layer they're attached to, often a field deep inside the frame. Search every frame's design context for it. If a frame's design context comes back as metadata only (too large), read its child layers' design context until every part of the frame is checked. Never conclude "no annotations" from screenshots.
 - Note each frame's **width**, and which screen sizes (desktop, tablet, mobile) each screen is drawn for. Group a screen's sizes together, like its state variants.
@@ -155,7 +161,7 @@ Then:
 
 ### 1b. Read the page around it (context)
 
-The file usually holds the whole app, and only the focus is ready now. The rest of the page shows where the user comes from and where the focus leads. Read it **lightly**, for context only.
+Do this for **each focus**; foci on the same page share one page outline. The file usually holds the whole app, and only the focus is ready now. The rest of the page shows where the user comes from and where the focus leads. Read it **lightly**, for context only.
 
 1. **Find the page.** List the file's pages (metadata with no node id). Then read the metadata of one page at a time, the most likely by name first, until you find the focus's node id in it. A large page's metadata is saved to a file: search the file for the id. If the link points to a page itself, the whole page is the focus and there's no separate context: say so, and suggest a section link next time. If you can't find or read the page, go on without context and say so in the spec and the reply.
 2. **Outline the page.** From the page's metadata, list its sections and their top-level frames (name, node id, width). Skip hidden layers. Mark which one is the focus.
@@ -178,11 +184,11 @@ Before writing anything, note who the screens address (e.g. patients, staff, adm
 Save the spec (`<feature folder>/spec.md` in a project, a downloadable `<feature-slug>-spec.md` in chat), built from [template.md](template.md). Step 0 already checked whether one exists.
 
 - **Header:** **App** from step 0b (leave the field out if none was picked). Leave Owner as a placeholder unless the designs, the brief or the notes state it. **Status: Draft.**
-- **Figma:** link the design and every frame, so a developer opens each with one click. The design link is the figma.com link the user gave, kept to its file and `node-id` (drop extra parameters such as `t=`). A frame's link is the same link with `node-id=` set to the frame's id, with `:` written as `-` (frame `8096:11744` → `node-id=8096-11744`). Keep the node id in text next to each link too.
+- **Figma:** link each focus and every frame, so a developer opens each with one click. With several foci, give each its own *Design (Ready for dev)* line with its frames under it, in the order the user gave them. The design link is the figma.com link the user gave, kept to its file and `node-id` (drop extra parameters such as `t=`). A frame's link is the same link with `node-id=` set to the frame's id, with `:` written as `-` (frame `8096:11744` → `node-id=8096-11744`). Keep the node id in text next to each link too.
 - **Every node id is a link, everywhere.** Wherever a frame, section or layer's node id appears, in the spec or in a reply (*Scope* variants, *Stated on the designs*, questions, ⚪ items, *Context read*), write it as a link to that node: [`8096:11744`](https://www.figma.com/design/<file-key>/<file-name>?node-id=8096-11744). A bare `8096:11744` means nothing to a reader; the link opens the frame. Several ids in a row are each linked. Write the id as the link's text exactly, so it can still be searched for.
 - **Goal:** from the brief if there is one; otherwise from the notes, tagged *(notes)*, or from what the screens show, marked *(assumed)*. The notes and the context can help in any case: mark what came from them *(notes)* or *(context)*.
-- **Context read (not in scope)**, under *Figma*: the page (linked), its outline with the focus marked, the context sections you looked at (linked, with what each informed), and any you couldn't read. Context sections never appear under *Scope*.
-- **Scope** lists what the screens show, screen by screen, with state variants under their screen. Mark anything you inferred with *(assumed)*.
+- **Context read (not in scope)**, under *Figma*: per page, the page (linked), its outline with each focus on it marked, the context sections you looked at (linked, with what each informed), and any you couldn't read. Context sections never appear under *Scope*.
+- **Scope** lists what the screens show, screen by screen, with state variants under their screen. With several foci, group the screens under a heading per focus; the screens stay numbered across all of them. Mark anything you inferred with *(assumed)*.
 - **Stated on the designs (to confirm)** lists every rule-like statement found in **dev annotations** or visible copy (limits, status rules, IDs/UIDs, "send through X", logging, encryption), quoted and tagged *(annotation)* or *(copy)*, plus rule-like statements from the brief tagged *(brief)* and the designer's points from the notes tagged *(notes <timestamp>)* (step 0d). Copy counts when it states a limit, condition or behaviour, including one implied by an error message (e.g. "N attempts left" → an attempt limit). These are the designer's or analyst's intent, not yet rules. Don't also raise each one as an open question: whoever answers the questions confirms the list in one go. Raise a question only where a statement is **unclear or contradicts** another statement or the UI.
 - **Business rules** stays empty in pass 1.
 - **⚙️ Manual-intervention points** and **Reused design-library components:** list *candidates* only, each marked *(candidate)* with what pointed to it (e.g. an annotation naming an external system).
@@ -217,7 +223,7 @@ Rules for questions:
 
 The person running the skill is the one who answers. Show them **every** question and **every** ⚪ item in the reply, so they can answer without opening the file. Keep it concise. Reply in chat with:
 
-1. One line naming the app (if one was picked), the focus and the page, and the context sections you looked at (e.g. "App: nurse. Focus: *Patient Search* on page *Patient History Look up*; context: *Home*, *Patient Selection*").
+1. One line naming the app (if one was picked), each focus and its page, and the context sections you looked at (e.g. "App: nurse. Focus: *Patient Search* on page *Patient History Look up*; context: *Home*, *Patient Selection*").
 2. Three headed lists, in this order, using the spec's numbers:
    - **🔴 Blocking:** every blocking question.
    - **🟡 Before implementation:** every 🟡 question.
@@ -234,6 +240,20 @@ The person running the skill is the one who answers. Show them **every** questio
    - Also suggest fixing the ⚪ design inconsistencies in Figma first, then re-running pass 1, so the questions match the fixed designs.
 
 Don't continue to dev flows.
+
+## Adding designs to an existing spec
+
+Run when the user chooses **add designs** in step 0, or gives another Figma link for this feature while a spec exists (e.g. a section the notes said the feature needs). It adds a focus without losing the answers so far. Work on the latest spec, and read the brief and notes too.
+
+1. Ask for the new link (step 0c), unless it was given, and check it as there, including whether it looks like another feature.
+2. Read the new focus as in steps 1 to 1c. Read the existing focus's frames again only where the new screens connect to them.
+3. Update the spec, changing nothing already answered:
+   - Add the focus under *Figma* and its page under *Context read*, and its screens under *Scope*, under their own focus heading.
+   - Move any *Out of scope* line the new screens now cover into scope.
+   - Run the checklist on the new screens only, plus how they connect to the existing ones. New questions continue the numbering (Q29, Q30…), in the same tables; never renumber. Rule-like statements go under *Stated on the designs* as usual.
+   - An existing business rule the new screens contradict stays as it is: raise a question naming the rule and the frame.
+   - If the status was **Ready for development**, set it back to **Draft** and say so: the summary and zip are rebuilt when it's Ready again.
+4. Reply as in step 4, with the new questions first under each heading, marked *(new)*, then every question still open.
 
 ## Pass 2: answers → business rules
 
@@ -264,7 +284,7 @@ Also **save** the summary as a file, with the same content:
 - **Project:** `<feature folder>/summary.md`.
 - **Chat:** a downloadable `<feature-slug>-summary.md`.
 
-Put a `# <Feature name>: summary` heading first. Under it, add a line giving the spec status with the date, and saying that the full detail is in the spec, then a `Designs:` line with the design's Figma link from the spec. Start the chat reply with that link too. Use the headings above as `##` sections. If the spec goes back to Draft and is set to Ready again, replace the file. Tell the user where the file is, or which download is the latest.
+Put a `# <Feature name>: summary` heading first. Under it, add a line giving the spec status with the date, and saying that the full detail is in the spec, then a `Designs:` line with each focus's Figma link from the spec. Start the chat reply with that link too. Use the headings above as `##` sections. If the spec goes back to Draft and is set to Ready again, replace the file. Tell the user where the file is, or which download is the latest.
 
 ### Handover zip
 
